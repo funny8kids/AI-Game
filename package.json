@@ -1,0 +1,25 @@
+{
+  "name": "wasteland-beacon",
+  "private": true,
+  "version": "0.1.0",
+  "description": "废土信标：科幻废土题材的塔防游戏，运行在浏览器里。",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "sim": "tsx tools/sim/balance.ts"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.3.1",
+    "@fontsource/zcool-qingke-huangyou": "^5.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

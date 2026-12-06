@@ -1,0 +1,16 @@
+{
+  "name": "废土信标",
+  "short_name": "废土信标",
+  "description": "科幻废土题材的塔防游戏。守住最后一座信标。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#140f24",
+  "theme_color": "#140f24",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

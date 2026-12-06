@@ -1,0 +1,19 @@
+node_modules
+dist
+tools/.uploads.json
+*.log
+
+# The raw generated art and the trailer's rendered frames stay on the local machine; they are too large for the
+# repository. The game itself only needs what is in public/.
+art-src/
+trailer/
+
+# Generation batches written by the tools/make_*_spec.py scripts
+tools/specs/
+
+# The working folder for the re-themed art: the source drawings, the pipeline and the working notes.
+# The finished assets live in public/ and src/data/.
+.retheme/
+
+.DS_Store
+__pycache__/
