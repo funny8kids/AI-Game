@@ -15,5 +15,8 @@ tools/specs/
 # The finished assets live in public/ and src/data/.
 .retheme/
 
+# The images the generator wrote, before they were filed into .retheme/art/
+vibe_images/
+
 .DS_Store
 __pycache__/
