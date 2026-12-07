@@ -68,6 +68,13 @@ export class Screens {
     const towerGrid = h('div.codex-grid');
     for (const t of Object.values(TOWERS)) {
       const card = h('div.codex-card');
+      // 尝试加载塔图标
+      const icon = document.createElement('img');
+      icon.className = 'codex-portrait';
+      icon.src = `${import.meta.env.BASE_URL}assets/ui/icons/${t.kind === 'archer' ? 'bow' : t.kind === 'guard' ? 'shield' : t.kind === 'storm' ? 'bolt' : t.kind === 'bombard' ? 'bomb' : 'watch'}.webp`;
+      icon.alt = t.name;
+      icon.onerror = () => { icon.style.display = 'none'; };
+      card.appendChild(icon);
       card.appendChild(h('h3', t.name));
       card.appendChild(h('p', t.blurb));
       const stats = h('div.codex-stats');
@@ -86,6 +93,13 @@ export class Screens {
     for (const e of Object.values(ENEMIES)) {
       if (e.sprite && e.sprite !== e.kind) continue; // skip variants
       const card = h('div.codex-card');
+      // 尝试加载肖像
+      const portrait = document.createElement('img');
+      portrait.className = 'codex-portrait';
+      portrait.src = `${import.meta.env.BASE_URL}assets/ui/portraits/${e.kind}.webp`;
+      portrait.alt = e.name;
+      portrait.onerror = () => { portrait.style.display = 'none'; };
+      card.appendChild(portrait);
       card.appendChild(h('h3', e.name));
       if (e.blurb) card.appendChild(h('p', e.blurb));
       const stats = h('div.codex-stats');

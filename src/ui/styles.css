@@ -1392,3 +1392,13 @@ p {
     grid-template-columns: 1fr;
   }
 }
+
+.codex-portrait {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  background: radial-gradient(circle, rgba(185,116,26,0.15) 0%, transparent 70%);
+  border-radius: 8px;
+}
