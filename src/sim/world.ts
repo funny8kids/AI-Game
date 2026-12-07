@@ -230,6 +230,7 @@ export type GameEvent =
   | { type: 'spell'; kind: SpellKind; x: number; y: number }
   | { type: 'rally'; tower: Tower }
   | { type: 'enrage'; enemy: Enemy }
+  | { type: 'damage'; enemy: Enemy; amount: number; crit: boolean }
   | { type: 'pose'; enemy: Enemy; pose: Pose }
   | { type: 'summon'; enemy: Enemy; helpers: Enemy[] }
   | { type: 'mech'; what: MechEvent; x: number; y: number; i: number }
@@ -539,6 +540,7 @@ export class World {
     e.hitSeq++;
     e.hurtT = 0;
     e.lastHit = kind;
+    this.events.push({ type: 'damage', enemy: e, amount: dmg, crit: res <= 0 });
     if (e.hp <= 0) {
       this.kill(e);
       return;

@@ -298,6 +298,7 @@ export class GameView {
   private scorch: { x: number; y: number; t: number; s: number }[] = [];
   private motes: Mote[] = [];
   private leapers: Leaper[] = [];
+  private dmgNums: { x: number; y: number; val: number; t: number; crit: boolean }[] = [];
   /** 上一帧场上的敌人数：掉到零就说明这一波打赢了。 */
   private foesWere = 0;
   private sparks: Spark[] = [];
@@ -659,6 +660,13 @@ export class GameView {
           const f = this.spawnFx('puff', x, y - en.def.height * this.ppu * 0.9, 0.5, y + 3);
           f.vy = -70;
           this.hooks.sfx('enrage', x);
+          break;
+        }
+        case 'damage': {
+          const en = e.enemy;
+          const x = this.px(en.x);
+          const y = this.py(en.y) - en.def.height * this.ppu * 0.5;
+          this.dmgNums.push({ x, y, val: Math.round(e.amount), t: 0, crit: e.crit });
           break;
         }
         case 'summon': {
@@ -1100,6 +1108,11 @@ export class GameView {
     this.corpses = this.corpses.filter((c) => c.t < DEATH_TIME);
     for (const f of this.flashes) f.t += simDt;
     this.flashes = this.flashes.filter((f) => f.t < f.dur);
+    for (const d of this.dmgNums) {
+      d.t += simDt;
+      d.y -= 40 * simDt;
+    }
+    this.dmgNums = this.dmgNums.filter((d) => d.t < 0.8);
     for (const b of this.bolts) b.t += simDt;
     this.bolts = this.bolts.filter((b) => b.t < b.dur);
     for (const s of this.scorch) s.t += simDt;
