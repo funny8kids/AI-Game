@@ -6,41 +6,41 @@ import type {
 import { Mech, type MechEvent } from './mech';
 import { Path, type PathSample } from './path';
 
-/** How far from the centre line the outermost lane runs, in map pixels. */
+/** 最外侧的车道离中线多远，单位是地图像素。 */
 export const LANE_PX = 60;
 export const BUILD_TIME = 1.6;
 export const UPGRADE_TIME = 1.2;
 const ARROW_SPEED = 17;
-/** The heron's flying speed, out to its prey (it flies home at the same pace). */
+/** 猎隼飞向猎物的速度（飞回家时一样快）。 */
 export const HERON_SPEED = 10;
 const HARPOON_SPEED = 26;
-/** Bees: how fast a swarm flies, how often it stings, how far it will cross to the next foe of a pack. */
+/** 蜂群：蜂群飞得多快，多久蜇一次，跨多远去蜇这群里的下一个敌人。 */
 const SWARM_SPEED = 5.5;
 const STING = 0.3;
 const SWARM_HOP = 2.6;
-/** Seconds a foe stays softened after it walks out of a hearth's heat. */
+/** 敌人走出熔炉的热力后，护甲还能软化多少秒。 */
 const HEAT_LINGER = 1.6;
-/** Seconds a sun mirror's ray takes to reach its full heat on one foe. */
+/** 聚光镜塔的光束要用多少秒才能把一个敌人烤到最热。 */
 export const RAY_WARM = 2.5;
 const ENGAGE_R = 2.1;
 const CONTACT = 1.0;
-/** A hopper's rhythm: one bound every HOP seconds, in the air for the middle part of it. */
+/** 跳蟾的节奏：每 HOP 秒跳一次，中间那一段腾在空中。 */
 export const HOP = 0.72;
 const HOP_AIR: [number, number] = [0.25, 0.75];
-/** Where a hopper is in its bound, 0..1. */
+/** 跳蟾这一跳跳到了哪儿，0..1。 */
 export function hopPhase(e: Enemy): number {
   return (e.age / HOP + e.ph) % 1;
 }
 
 /**
- * A drawn moment that holds a foe on the spot: a boss announcing itself, a boss rocked at half health, a summoning,
- * a temper lost, a healing spell, or a stagger from a blast.
+ * 把敌人定在原地的一帧表演：首领现身、首领血量过半时的踉跄、召唤、
+ * 暴怒、治疗法术，或是爆炸带来的踉跄。
  */
 export type Pose = 'roar' | 'hurt' | 'summon' | 'rage' | 'cast' | 'stagger';
 export const POSE_TIME: Record<Pose, number> = { roar: 1.3, hurt: 1.0, summon: 0.8, rage: 0.75, cast: 0.6, stagger: 0.38 };
-/** How far down its road a boss has come when it stops to roar: far enough to be in sight. */
+/** 首领停下来怒吼时已经走了多远：要走到看得见的地方。 */
 const ROAR_AT = 3.5;
-/** Seconds from the start of a swing to the drawing where it lands; the big ones swing slower. */
+/** 从挥起手到落下的那帧图之间隔多少秒；个头大的挥得更慢。 */
 export const SWING = 0.345;
 export const BOSS_TEMPO = 1.25;
 export const swingTime = (def: EnemyDef): number => SWING * (def.boss ? BOSS_TEMPO : 1);
@@ -63,7 +63,7 @@ export interface Enemy {
   slowT: number;
   slowAmt: number;
   blocker: Soldier | null;
-  /** True while stopped and trading blows with its blocker. */
+  /** 停下与拦住它的对手互相厮打时为真。 */
   engaged: boolean;
   atkT: number;
   atkSeq: number;
@@ -74,39 +74,39 @@ export interface Enemy {
   age: number;
   knock: number;
   bounty: number;
-  /** Came out of a split rather than through the entrance. */
+  /** 由分裂而生，不是从入口走出来的。 */
   split: boolean;
-  /** Slowing and extra hurt laid on it this tick by the level's own mechanism. */
+  /** 本帧由本关机制施加的减速与额外伤害。 */
   mslow: number;
   vuln: number;
-  /** Seconds since it was last hurt. */
+  /** 距离上一次受伤过了多少秒。 */
   hurtT: number;
-  /** Has lost its temper (see EnemyDef.enrage). */
+  /** 已经暴怒（见 EnemyDef.enrage）。 */
   mad: boolean;
   sumT: number;
   sumSeq: number;
-  /** Has passed the fork in the road. */
+  /** 已经走过岔路口。 */
   forked: boolean;
-  /** Stopped at the ice wall, hacking at it. */
+  /** 停在冰墙前砍它。 */
   atWall: boolean;
-  /** Its own offset in any rhythm it keeps, 0..1. */
+  /** 它在自己保持的任何节奏里的相位，0..1。 */
   ph: number;
-  /** The drawn moment it is in, and how long that still holds it. */
+  /** 它正演的是哪一帧表演，以及这一帧还要撑多久。 */
   pose: Pose | null;
   poseT: number;
   poseSeq: number;
-  /** A boss: has announced itself, and has been rocked at half health. */
+  /** 首领：已经现身过，也已经被打得踉跄过（血量过半时）。 */
   roared: boolean;
   shaken: boolean;
-  /** Seconds until the blow it has started comes down, or -1. */
+  /** 已经挥起手、还没落下的那一下还差多少秒，没有则为 -1。 */
   swing: number;
-  /** Armour softened by heat or cracked by cold water: how much (share of its armour), and for how long. */
+  /** 被热力或冷水削弱过的护甲：削弱了多少（占它护甲的比例），以及持续多久。 */
   melt: number;
   meltT: number;
-  /** Marked by the orrery: how much extra hurt it takes, and for how long. */
+  /** 被轨道标记塔标记：额外吃多少伤害，以及持续多久。 */
   mark: number;
   markT: number;
-  /** A harpooned flyer: seconds it is still held down on the road. */
+  /** 被鱼叉打落的飞行单位：还被按在路上多少秒。 */
   groundT: number;
 }
 
@@ -127,13 +127,13 @@ export interface Soldier {
   atkT: number;
   atkSeq: number;
   hitSeq: number;
-  /** Seconds until the blow it has started comes down, or -1. */
+  /** 已经挥起手、还没落下的那一下还差多少秒，没有则为 -1。 */
   swing: number;
   target: Enemy | null;
   blocking: boolean;
   state: 'walk' | 'idle' | 'engage' | 'fight';
   alive: boolean;
-  /** Seconds left for summoned help; Infinity for tower soldiers. */
+  /** 被召来的帮手还能撑多少秒；塔上的机兵为 Infinity。 */
   life: number;
   calm: number;
   faceX: number;
@@ -161,7 +161,7 @@ export interface Tower {
   aimX: number;
   aimY: number;
   alive: boolean;
-  /** What a sun mirror's ray is holding, and for how long it has held it. */
+  /** 聚光镜塔的光束正照着谁，以及照了多久。 */
   beam: Enemy | null;
   beamT: number;
 }
@@ -183,22 +183,22 @@ export interface Shot {
   splash: number;
   level: number;
   alive: boolean;
-  /** Foes a harpoon has already gone through. */
+  /** 鱼叉已经穿过的敌人。 */
   hit?: Enemy[];
 }
 
-/** A cloud of bees from a beehive: it chases one foe and stings everything packed around it. */
+/** 蜂巢放出的一团蜂：追着一个敌人，蜇它周围挤在一起的所有敌人。 */
 export interface Swarm {
   id: number;
   tower: Tower;
   x: number;
   y: number;
   target: Enemy | null;
-  /** Seconds of stinging left once it has arrived. */
+  /** 到位之后还能蜇多少秒。 */
   life: number;
   tick: number;
   arrived: boolean;
-  /** Gone home: it found nothing more to sting. */
+  /** 打道回府了：再没有蜇的。 */
   home: boolean;
   dmg: [number, number];
   r: number;
@@ -246,7 +246,7 @@ export interface Pad {
   x: number;
   y: number;
   tower: Tower | null;
-  /** Rides on the harbour ferry. */
+  /** 搭在港口的驳船上。 */
   raft?: boolean;
 }
 
@@ -265,9 +265,9 @@ export class World {
   lives = START_LIVES;
   kills = 0;
   time = 0;
-  /** Index of the wave now arriving; -1 before the first one is called. */
+  /** 正在来的这一波是第几波；第一波还没叫过时为 -1。 */
   waveIndex = -1;
-  /** Seconds until the next wave comes by itself, or null while one is still arriving (or before the first). */
+  /** 下一波自己到来还差多少秒；正在来的那一波还没走完（或第一波还没叫）时为 null。 */
   nextIn: number | null = null;
   nextTotal = 1;
   state: 'play' | 'won' | 'lost' = 'play';
@@ -278,7 +278,7 @@ export class World {
   private readonly hpScale: number;
   readonly ppu: number;
   readonly k: number;
-  /** This level's own mechanism. */
+  /** 本关独有的机制。 */
   readonly mech: Mech;
 
   constructor(readonly level: LevelDef, readonly layout: LayoutData, readonly difficulty: Difficulty = 'normal', seed = 7, variant: Variant = 'wide') {
@@ -288,7 +288,7 @@ export class World {
     this.pads = layout.pads.map((p) => ({ x: p[0] / layout.ppu, y: p[1] / (layout.ppu * layout.k), tower: null }));
     this.gold = level.startGold;
     this.rng = new Rng(seed);
-    // the two layouts of a level are evened out by how tough their foes are
+    // 一关的两套布局，按敌人的强度拉平
     this.hpScale = DIFFICULTY_HP[difficulty] * (level.layoutHp?.[variant] ?? 1);
     this.mech = new Mech(this, DIFFICULTY_HP[difficulty]);
   }
@@ -302,7 +302,7 @@ export class World {
     return !!w && w.groups.some((g) => ENEMIES[g.kind].boss);
   }
 
-  /** What the next wave brings, for the call-wave tooltip. */
+  /** 下一波会带来什么，给叫波提示用。 */
   preview(i: number): { kind: EnemyKind; count: number; path: number }[] {
     const w = this.level.waves[i];
     if (!w) return [];
@@ -316,7 +316,7 @@ export class World {
     return [...m.values()];
   }
 
-  // ------------------------------------------------------------------------------------------ player actions
+  // ------------------------------------------------------------------------------------------ 玩家操作
   towerLevel(t: Tower): TowerLevel {
     return TOWERS[t.kind].levels[t.level];
   }
@@ -325,7 +325,7 @@ export class World {
     return this.gold >= TOWERS[kind].levels[level].cost;
   }
 
-  /** Whether this kind of tower can go up here at all: a level's own tower only on that level, and one at a time. */
+  /** 这种塔到底能不能在这儿盖起来：本关独有的塔只在本关能盖，而且每种只能有一座。 */
   canBuildKind(kind: TowerKind): boolean {
     const home = TOWERS[kind].home;
     return !home || (home === this.level.id && !this.towers.some((t) => t.kind === kind));
@@ -386,7 +386,7 @@ export class World {
     return true;
   }
 
-  /** Closest point of any road to a ground position. */
+  /** 离某个地面位置最近的路点。 */
   nearestRoad(x: number, y: number): { x: number; y: number; dist: number; path: number; d: number } {
     let best = { x, y, dist: Infinity, path: 0, d: 0 };
     this.paths.forEach((p, i) => {
@@ -399,13 +399,13 @@ export class World {
     return best;
   }
 
-  /** Move a guard post's soldiers. The point must be on a road and inside the post's reach. */
+  /** 挪动机兵营的哨位。这个点必须在路上，而且要在营的射程之内。 */
   setRally(t: Tower, x: number, y: number): boolean {
     if (t.kind !== 'guard' || !t.alive) return false;
     const r = this.nearestRoad(x, y);
     if (r.dist > 1.5) return false;
     if (Math.hypot(r.x - t.x, r.y - t.y) > this.towerLevel(t).range) return false;
-    // keep a little of the sideways offset the player asked for, so the flag lands where they pointed
+    // 保留一点玩家要的横向偏移，让旗子正好落在指的地方
     const p = this.paths[r.path];
     const side = clampAbs((x - r.x) * -p.at(r.d, tmp).ty + (y - r.y) * tmp.tx, 0.35);
     t.rallyX = r.x + -tmp.ty * side;
@@ -475,8 +475,8 @@ export class World {
     return true;
   }
 
-  // ------------------------------------------------------------------------------------------ waves
-  /** How much tougher wave `i` is than the first: a level's foes harden as the night goes on. */
+  // ------------------------------------------------------------------------------------------ 波次
+  /** 第 `i` 波比第一波难多少：夜越深，一关的敌人越硬。 */
   swell(i: number): number {
     const n = this.level.waves.length;
     return 1 + (this.level.ramp ?? 0) * (n > 1 ? Math.max(0, Math.min(i, n - 1)) / (n - 1) : 0);
@@ -495,7 +495,7 @@ export class World {
     this.events.push({ type: 'wave', index: i, boss: this.isBossWave(i), bonus });
   }
 
-  /** A foe's bounty on the wave now arriving: some levels pay less over their last few waves, when all is built. */
+  /** 正在来的这一波里一个敌人的赏金：有些关卡到最后几波会少给，因为那时什么都建好了。 */
   private payFor(bounty: number): number {
     const late = this.level.latePay;
     if (late === undefined || this.waveIndex <= 0) return bounty;
@@ -528,8 +528,8 @@ export class World {
     e.ty = tmp.ty;
   }
 
-  // ------------------------------------------------------------------------------------------ combat helpers
-  /** Hurt a foe. `pierce` is the share of its armour the blow goes straight through. */
+  // ------------------------------------------------------------------------------------------ 战斗辅助
+  /** 伤害一个敌人。`pierce` 是这一下直接穿透过去的那部分护甲。 */
   damage(e: Enemy, amount: number, kind: DamageKind, pierce = 0): void {
     if (!e.alive) return;
     let res = kind === 'physical' ? e.def.armor : kind === 'magic' ? e.def.mres : 0;
@@ -554,7 +554,7 @@ export class World {
     }
   }
 
-  /** Hold a foe on the spot for one of its drawn moments. Whatever blow it had started does not land. */
+  /** 把敌人定在原地，演它的一帧表演。它已经挥起的那一下不会落下。 */
   private startPose(e: Enemy, pose: Pose): void {
     e.pose = pose;
     e.poseT = POSE_TIME[pose];
@@ -563,12 +563,12 @@ export class World {
     this.events.push({ type: 'pose', enemy: e, pose });
   }
 
-  /** A blast or a shove rocks a foe back on its heels, unless it is already in the middle of something bigger. */
+  /** 爆炸或推搡把敌人震得后退，除非它正忙着别的大事。 */
   private stagger(e: Enemy): void {
     if (!e.def.boss && !e.pose) this.startPose(e, 'stagger');
   }
 
-  /** Throw a walker back down its road, out of any fight it was in. */
+  /** 把一个走路的敌人推回路上，让它脱离正在进行的厮打。 */
   shove(e: Enemy, metres: number): void {
     if (e.blocker) this.release(e.blocker);
     for (const s of this.soldiers) if (s.target === e) this.release(s);
@@ -576,14 +576,14 @@ export class World {
     this.stagger(e);
   }
 
-  /** Soften a foe's armour for a while (heat or cold water); the deeper of two softenings wins. */
+  /** 软化敌人的护甲一段时间（热力或冷水）；两次软化取更深的那次。 */
   soften(e: Enemy, amount: number, secs: number): void {
     if (e.meltT <= 0) e.melt = 0;
     e.melt = Math.max(e.melt, amount);
     e.meltT = Math.max(e.meltT, secs);
   }
 
-  /** A harpooned flyer is dragged down to the road, where guards can stop it and shells can reach it. */
+  /** 被鱼叉打落的飞行单位被拽到路上，机兵拦得住它，炮弹也够得着它。 */
   private ground(e: Enemy, secs: number): void {
     if (e.def.boss || !e.def.flying) return;
     if (e.flying) this.events.push({ type: 'grounded', enemy: e, up: false });
@@ -599,7 +599,7 @@ export class World {
     this.events.push({ type: 'grounded', enemy: e, up: true });
   }
 
-  /** The ferry has moved the tower that stands on it. */
+  /** 驳船把站在上面的塔挪走了。 */
   carry(t: Tower, x: number, y: number, docked: boolean): void {
     t.x = x;
     t.y = y;
@@ -663,7 +663,7 @@ export class World {
     this.events.push({ type: 'soldierDie', soldier: s, faded });
   }
 
-  /** Work out where each soldier of a guard post stands, in a small wedge facing up the road. */
+  /** 算出机兵营里每个机兵站哪儿，排成朝向路上方的小扇形。 */
   private placeSlots(t: Tower): void {
     const r = this.nearestRoad(t.rallyX, t.rallyY);
     this.paths[r.path].at(r.d, tmp);
@@ -706,13 +706,13 @@ export class World {
     return e.def.speed * (e.mad && e.def.enrage ? e.def.enrage.speed : 1) * (1 - slow);
   }
 
-  // ------------------------------------------------------------------------------------------ the step
+  // ------------------------------------------------------------------------------------------ 每帧推进
   step(dt: number): void {
     if (this.state !== 'play') return;
     this.time += dt;
     for (const k of ['ember', 'watch'] as const) if (this.cooldown[k] > 0) this.cooldown[k] = Math.max(0, this.cooldown[k] - dt);
 
-    // arrivals
+    // 敌人抵达
     while (this.queue.length && this.queue[0].t <= this.time) {
       const s = this.queue.shift()!;
       this.spawnEnemy(s.kind, s.path, -0.6, this.rng.range(-1, 1), s.hpMul);
@@ -733,7 +733,7 @@ export class World {
     this.stepShots(dt);
     this.stepSwarms(dt);
 
-    // sweep the dead
+    // 清掉死掉的敌人
     for (let i = this.enemies.length - 1; i >= 0; i--) if (!this.enemies[i].alive) this.enemies.splice(i, 1);
     for (let i = this.shots.length - 1; i >= 0; i--) if (!this.shots[i].alive) this.shots.splice(i, 1);
     for (let i = this.swarms.length - 1; i >= 0; i--) if (!this.swarms[i].alive) this.swarms.splice(i, 1);
@@ -776,7 +776,7 @@ export class World {
         e.blocker = null;
         e.engaged = false;
       }
-      // the big one stops to announce itself once it is in sight
+      // 大家伙一进入视野就停下来亮相
       if (e.def.boss && !e.roared && e.d >= ROAR_AT && !e.engaged && e.poseT <= 0) {
         e.roared = true;
         this.startPose(e, 'roar');
@@ -798,7 +798,7 @@ export class World {
         this.mech.route(e);
         const stop = this.mech.wallStop(e);
         if (stop !== Infinity && e.d >= stop - 1e-3) {
-          // the ice is in the way: stand and hack at it
+          // 冰挡在路上：站住砍它
           e.atWall = true;
           if (!posing) {
             e.atkT -= dt;
@@ -876,7 +876,7 @@ export class World {
     e.swing = swingTime(e.def);
   }
 
-  /** The drawn blow comes down: whoever is still in front of it takes it. */
+  /** 那一帧挥击落下：还在它面前的就挨这一下。 */
   private landBlow(e: Enemy): void {
     e.swing = -1;
     if (e.blocker && e.engaged) {
@@ -920,7 +920,7 @@ export class World {
         e = null;
       }
       if (!e) {
-        // first choice: someone nobody is holding yet (the one nearest the lantern); otherwise help a friend
+        // 第一选择：还没人拦着的（离信标最近的那个）；否则去帮同伴
         let best: Enemy | null = null;
         let bestRem = Infinity;
         let help: Enemy | null = null;
@@ -1011,7 +1011,7 @@ export class World {
           for (let i = 0; i < n; i++) {
             const s = t.soldiers[i];
             if (s) {
-              // promoted on the spot
+              // 就地升一级
               s.maxHp = lv.soldierHp ?? 50;
               s.hp = s.maxHp;
               s.armor = lv.soldierArmor ?? 0;
@@ -1080,7 +1080,7 @@ export class World {
       } else if (t.kind === 'bombard' || t.kind === 'quench') {
         const dist = Math.hypot(e.x - t.x, e.y - t.y);
         const dur = t.kind === 'quench' ? 0.45 + dist * 0.04 : 0.8 + dist * 0.05;
-        // lead the target: where will it be when the shell comes down?
+        // 提前量：炮弹落下时它会在哪儿？
         let ax = e.x;
         let ay = e.y;
         if (!e.engaged) {
@@ -1106,7 +1106,7 @@ export class World {
         this.shots.push(shot);
         this.events.push({ type: 'shoot', tower: t, shot });
       } else if (t.kind === 'harpoon') {
-        // aim where the foe will be, and fly on past it through whatever else is in the line
+        // 瞄它将要到的位置，鱼叉穿过它继续飞，把这一路上别的也一起串上
         let ax = e.x;
         let ay = e.y;
         if (!e.engaged) {
@@ -1132,7 +1132,7 @@ export class World {
         });
         this.events.push({ type: 'shoot', tower: t, shot: null });
       } else {
-        // storm spire: the bolt lands at once and leaps on
+        // 电涌塔：电弧当场落下，再接着跳
         const chain: Enemy[] = [e];
         let cur = e;
         const hops = lv.chains ?? 2;
@@ -1165,7 +1165,7 @@ export class World {
     }
   }
 
-  /** A hearth's heat is always on: armour softens on everything near it, and every half second it singes them. */
+  /** 热熔炉的热力一直开着：附近所有敌人都会被软化护甲，并且每半秒被灼伤一次。 */
   private stepHearth(t: Tower, lv: TowerLevel, dt: number): void {
     t.cdT -= dt * this.mech.hasteOf(t);
     const tick = t.cdT <= 0;
@@ -1186,7 +1186,7 @@ export class World {
     if (any) t.shotSeq++;
   }
 
-  /** A sun mirror holds its ray on one foe, hotter the longer it holds, and only lets go when the foe does. */
+  /** 聚光镜塔的光束锁住一个敌人，照得越久越烫，直到那个敌人不在才放开。 */
   private stepMirror(t: Tower, lv: TowerLevel, dt: number): void {
     const b = t.beam;
     if (b && (!b.alive || Math.hypot(b.x - t.x, b.y - t.y) > lv.range + 0.3)) t.beam = null;
@@ -1207,7 +1207,7 @@ export class World {
     this.damage(e, lv.dmg[0] * lv.cd * heat, 'true');
   }
 
-  /** The orrery marks the foes nearest the lantern (the ones every tower is shooting at), bosses first, that are not already marked. */
+  /** 轨道标记塔标记离信标最近的敌人（各塔都在打的那批），首领优先，只标还没被标上的。 */
   private markFoes(t: Tower, lv: TowerLevel): Enemy[] {
     const r2 = lv.range * lv.range;
     const cand: Enemy[] = [];
@@ -1227,7 +1227,7 @@ export class World {
     return got;
   }
 
-  /** The heron goes for healers first, then whatever is nearest the lantern. */
+  /** 猎隼先扑会治疗的敌人，再扑离信标最近的那个。 */
   private pickHeron(t: Tower, range: number): Enemy | null {
     let best: Enemy | null = null;
     let bestScore = -Infinity;
@@ -1246,7 +1246,7 @@ export class World {
     return best;
   }
 
-  /** Bees go for the thickest knot of foes that no other swarm is already on. */
+  /** 蜂群扑向最厚的那一撮敌人，而且别处还没有蜂群正粘着它。 */
   private pickPack(t: Tower, range: number): Enemy | null {
     let best: Enemy | null = null;
     let bestScore = -Infinity;
@@ -1268,7 +1268,7 @@ export class World {
     return best;
   }
 
-  /** True while a hopper is in the air. */
+  /** 跳蟾腾在空中时为真。 */
   midLeap(e: Enemy): boolean {
     if (!e.def.hop) return false;
     const ph = hopPhase(e);
@@ -1280,7 +1280,7 @@ export class World {
       if (!s.alive) continue;
       let e = s.target;
       if (!s.home && (!e || !e.alive)) {
-        // its foe is gone: on to the nearest of the pack, or home if there is none
+        // 它的猎物没了：转去这群里最近的一个，没有就回家
         e = null;
         let nd = SWARM_HOP;
         for (const o of this.enemies) {
@@ -1344,7 +1344,7 @@ export class World {
           s.alive = false;
           let hit = !!e && e.alive;
           if (s.kind === 'heron') {
-            // its prey fell before it got there: it takes the nearest one beside it instead
+            // 猎物在它赶到前就倒了：改抓身边最近的一个
             let prey = hit ? e : null;
             if (!prey) {
               let nd = 1.6;
@@ -1358,7 +1358,7 @@ export class World {
               hit = !!prey;
             }
             this.events.push({ type: 'strike', tower: s.tower, enemy: prey, x: prey ? prey.x : s.tx, y: prey ? prey.y : s.ty, hit });
-            // healers are what it hunts, and a hopper in mid-leap cannot dodge
+            // 它专抓会治疗的，而腾在半空的跳蟾躲不掉
             if (prey) this.damage(prey, s.dmg * (prey.def.heal || this.midLeap(prey) ? 2 : 1), 'physical');
           } else {
             this.events.push({ type: 'arrowEnd', x: s.tx, y: s.ty, hit, enemy: hit ? e : null });
@@ -1394,7 +1394,7 @@ export class World {
             const slow = (lv.slow ?? 0.3) * (e.def.boss ? 0.5 : 1);
             if (slow >= e.slowAmt || e.slowT <= 0) e.slowAmt = slow;
             e.slowT = Math.max(e.slowT, lv.slowTime ?? 2);
-            // slag cools brittle
+            // 熔渣一冷就变脆
             this.soften(e, Math.min(0.9, (lv.melt ?? 0.4) * (e.def.hot ? 1.6 : 1)), lv.dur ?? 4);
             this.damage(e, s.dmg, 'physical');
           }
@@ -1423,7 +1423,7 @@ export class World {
   }
 }
 
-/** Distance from point (x, y) to the segment from (ax, ay) to (bx, by). */
+/** 点 (x, y) 到线段 (ax, ay) 到 (bx, by) 的距离。 */
 function segDist(ax: number, ay: number, bx: number, by: number, x: number, y: number): number {
   const vx = bx - ax;
   const vy = by - ay;

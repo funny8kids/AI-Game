@@ -3,16 +3,16 @@ import type { PowerDef, PowerKind } from '../data/types';
 import type { PathSample } from './path';
 import type { Enemy, Tower, World } from './world';
 
-/** A roadside fire the player can light: foes in its light are slowed and easier to hurt. */
+/** 玩家可以点亮的路边火盆：光里的敌人会减速，也更容易被打伤。 */
 export interface Brazier {
   x: number;
   y: number;
-  /** Seconds of burning left, then seconds of rest before it can be lit again. */
+  /** 还剩多少秒在烧，之后要休息多少秒才能再次点亮。 */
   lit: number;
   rest: number;
 }
 
-/** The hay bale rolling back up the road from the gate. */
+/** 从闸门滚回来、沿着路上行的草垛。 */
 export interface Bale {
   path: number;
   d: number;
@@ -21,19 +21,19 @@ export interface Bale {
   y: number;
   tx: number;
   ty: number;
-  /** How far it has rolled, for turning the drawing. */
+  /** 已经滚了多远，用来转画的角度。 */
   roll: number;
   hit: Set<number>;
 }
 
-/** The lamp on the signpost: foes on foot take the arm of the road it lights. */
+/** 路牌上的信号灯：地面上的敌人会走它点亮的那一条岔路。 */
 export interface Fork {
   x: number;
   y: number;
-  /** How far along the shared stretch the roads part. */
+  /** 两条路在共用段之后分开的位置。 */
   d: number;
   to: 0 | 1;
-  /** A point a little way down each arm, so the lamp can be hung on the right side. */
+  /** 每条支路往下一点的位置，好把灯挂到该挂的一侧。 */
   arms: { x: number; y: number }[];
   turned: number;
 }
@@ -43,7 +43,7 @@ export interface IceWall {
   y: number;
   tx: number;
   ty: number;
-  /** Where the wall crosses each road (or null where it does not). */
+  /** 冰墙与每条路的交点（没有交点则为 null）。 */
   ds: (number | null)[];
   hp: number;
   maxHp: number;
@@ -60,7 +60,7 @@ export interface Raft {
   goal: number;
   dir: 1 | -1;
   moving: boolean;
-  /** Index of the build pad that rides on it. */
+  /** 随它移动的塔基编号。 */
   pad: number;
 }
 
@@ -75,13 +75,13 @@ export interface Vent {
   y: number;
   warn: number;
   burn: number;
-  /** Counts eruptions, so the picture can start a new jet. */
+  /** 喷发次数，用来让画面开始一道新的喷流。 */
   seq: number;
   tick: number;
 }
 
 export interface Beam {
-  /** The telescope it shines from. */
+  /** 它射出光束的望远镜。 */
   sx: number;
   sy: number;
   x: number;
@@ -100,19 +100,19 @@ const tmp: PathSample = { x: 0, y: 0, tx: 1, ty: 0 };
 const TICK = 0.25;
 
 /**
- * Each level's own mechanism: the thing on the field that only that level has, worked with the third button.
- * It lives beside the rest of the simulation and reaches into it through a few plain hooks.
+ * 每一关专属的机制：场上只有那一关才有、由第三个按钮发动的东西。
+ * 它住在模拟的旁边，通过几个朴素的钩子伸进模拟里去。
  */
 export class Mech {
   readonly kind: PowerKind;
   readonly def: PowerDef;
-  /** Seconds until the button can be pressed again (the watchfires keep their own clocks). */
+  /** 还要等多少秒按钮才能再按（哨戒焰那一类自己记着时间）。 */
   cooldown = 0;
   readonly braziers: Brazier[] = [];
   bale: Bale | null = null;
   fork: Fork | null = null;
   wall: IceWall | null = null;
-  /** Where the ice wall forms when called. */
+  /** 发动时冰墙成形的位置。 */
   wallSpot: { x: number; y: number; tx: number; ty: number; ds: (number | null)[] } | null = null;
   raft: Raft | null = null;
   sun: Blessing | null = null;
@@ -121,10 +121,10 @@ export class Mech {
   private ventI = 0;
   beam: Beam | null = null;
   private lensAt: { x: number; y: number } | null = null;
-  /** Mechanism damage keeps pace with how tough this level's foes are. */
+  /** 机制的伤害量与这一关敌人的强度同步。 */
   private readonly hard: number;
 
-  /** The mechanism keeps pace with the foes: as tough as the wave now on the road. */
+  /** 机制跟着敌人变强：与此刻路上的这一波一样硬。 */
   private get scale(): number {
     return this.hard * this.w.swell(this.w.waveIndex);
   }
@@ -176,9 +176,9 @@ export class Mech {
     if (this.kind === 'lens' && ex.lens) this.lensAt = { x: gx(ex.lens[0]), y: gy(ex.lens[1]) };
   }
 
-  // ------------------------------------------------------------------------------------------ what the button shows
+  // ------------------------------------------------------------------------------------------ 按钮上显示什么
   private readyBrazier(): number {
-    // the one with the most company, so the button does the sensible thing
+    // 选那个周围敌人最多的，让按钮做最合理的事
     let best = -1;
     let score = -1;
     this.braziers.forEach((b, i) => {
@@ -193,7 +193,7 @@ export class Mech {
     return best;
   }
 
-  /** Seconds until the button will do something. */
+  /** 还要等多少秒按钮才有反应。 */
   get wait(): number {
     if (this.kind === 'watchfires') {
       let m = Infinity;
@@ -204,7 +204,7 @@ export class Mech {
     return this.cooldown;
   }
 
-  /** The length of the full wait, for the dial on the button. */
+  /** 完整等待有多长，给按钮上的那个转盘用。 */
   get total(): number {
     return this.kind === 'watchfires' ? MECH.watchfires.lit + MECH.watchfires.rest : this.def.cooldown;
   }
@@ -213,7 +213,7 @@ export class Mech {
     return this.w.state === 'play' && this.wait <= 0;
   }
 
-  /** True while the mechanism is at work, so the button can show it. */
+  /** 机制正在工作时为真，好让按钮显示出来。 */
   get active(): boolean {
     switch (this.kind) {
       case 'watchfires': return this.braziers.some((b) => b.lit > 0);
@@ -227,10 +227,9 @@ export class Mech {
     }
   }
 
-  // ------------------------------------------------------------------------------------------ pressing the button
+  // ------------------------------------------------------------------------------------------ 按下按钮
   /**
-   * Work the mechanism. `x, y` (ground metres) for the ones that are aimed; `index` when the player tapped one
-   * particular brazier or buoy.
+   * 发动机制。需要瞄准的那些传 `x, y`（地面米）；玩家点了某个具体火盆或浮标时传 `index`。
    */
   use(x = 0, y = 0, index = -1): boolean {
     const w = this.w;
@@ -246,7 +245,7 @@ export class Mech {
       }
       case 'bale': {
         if (this.cooldown > 0 || this.bale) return false;
-        // down the road with the most on it, counting those nearest the gate for more
+        // 选路上敌人最多的那条，越靠近闸门的算得越多
         let path = -1;
         let best = 0;
         w.paths.forEach((p, i) => {
@@ -289,7 +288,7 @@ export class Mech {
         if (!r || r.moving || this.cooldown > 0) return false;
         let goal = index;
         if (goal < 0) {
-          // the button sends it on to the next mooring, there and back along the basin
+          // 按钮把它派往下一个泊位，沿着港口往返一趟
           if (r.at + r.dir < 0 || r.at + r.dir >= r.stops.length) r.dir = r.dir === 1 ? -1 : 1;
           goal = r.at + r.dir;
         }
@@ -328,7 +327,7 @@ export class Mech {
     }
   }
 
-  /** Point the lens somewhere else while it burns. */
+  /** 光束燃烧时把透镜指向别处。 */
   steer(x: number, y: number): void {
     if (this.beam) {
       this.beam.gx = x;
@@ -340,14 +339,14 @@ export class Mech {
     this.w.events.push({ type: 'mech', what, x, y, i });
   }
 
-  // ------------------------------------------------------------------------------------------ hooks for the rest of the sim
-  /** How much faster a tower works just now. */
+  // ------------------------------------------------------------------------------------------ 给模拟其余部分用的钩子
+  /** 此刻塔的攻速快了多少。 */
   hasteOf(t: Tower): number {
     const s = this.sun;
     return s && Math.hypot(t.x - s.x, t.y - s.y) <= MECH.sun.radius ? MECH.sun.haste : 1;
   }
 
-  /** How far along its road a walker may go before the ice stops it (Infinity: nothing in its way). */
+  /** 地面单位沿路能走多远才被冰墙挡住（Infinity 表示前面没有障碍）。 */
   wallStop(e: Enemy): number {
     const wl = this.wall;
     if (!wl || e.flying) return Infinity;
@@ -356,7 +355,7 @@ export class Mech {
     return wd - MECH.icewall.stop - (e.id % 4) * 0.28;
   }
 
-  /** A foe swings at the wall. */
+  /** 敌人朝冰墙挥了一下。 */
   hitWall(amount: number): void {
     const wl = this.wall;
     if (!wl) return;
@@ -370,7 +369,7 @@ export class Mech {
     const wl = this.wall;
     if (!wl) return;
     this.wall = null;
-    // the shards chill whatever was crowding it
+    // 冰屑让挤在墙前的东西都冻住
     for (const e of this.w.enemies) {
       if (!e.alive || Math.hypot(e.x - wl.x, e.y - wl.y) > 2.4) continue;
       e.slowAmt = Math.max(e.slowT > 0 ? e.slowAmt : 0, 0.4);
@@ -379,7 +378,7 @@ export class Mech {
     this.emit('wallBreak', wl.x, wl.y, 0);
   }
 
-  /** Which arm of the fork a walker arriving at it should take. */
+  /** 走到岔口的地面单位该走哪一支。 */
   route(e: Enemy): void {
     const f = this.fork;
     if (!f || e.forked || e.d < f.d - 0.3) return;
@@ -387,7 +386,7 @@ export class Mech {
     e.forked = true;
   }
 
-  // ------------------------------------------------------------------------------------------ the step
+  // ------------------------------------------------------------------------------------------ 每一步
   step(dt: number): void {
     const w = this.w;
     if (this.cooldown > 0) this.cooldown = Math.max(0, this.cooldown - dt);
@@ -448,7 +447,7 @@ export class Mech {
         const wl = this.wall;
         if (!wl) break;
         wl.age += dt;
-        // a hearth built too near it thaws it from the side
+        // 离得太近的热熔炉会从侧面把它烤化
         const warm = w.towers.some((t) => t.kind === 'hearth' && t.buildT <= 0 && Math.hypot(t.x - wl.x, t.y - wl.y) <= w.towerLevel(t).range + 1);
         wl.life -= dt * (warm ? 2.5 : 1);
         if (wl.life <= 0) this.breakWall();

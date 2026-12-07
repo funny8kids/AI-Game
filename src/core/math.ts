@@ -12,12 +12,12 @@ export const easeOutElastic = (t: number) => {
   if (t >= 1) return 1;
   return Math.pow(2, -10 * t) * Math.sin(((t * 10 - 0.75) * TAU) / 3) + 1;
 };
-/** Shortest signed difference between two angles. */
+/** 两个角度之间最短的带符号差值。 */
 export const angDiff = (a: number, b: number) => {
   let d = (b - a) % TAU;
   if (d > Math.PI) d -= TAU;
   if (d < -Math.PI) d += TAU;
   return d;
 };
-/** Frame-rate independent approach of `a` toward `b`. */
+/** 与帧率无关地把 `a` 拉向 `b`。 */
 export const damp = (a: number, b: number, rate: number, dt: number) => lerp(a, b, 1 - Math.exp(-rate * dt));

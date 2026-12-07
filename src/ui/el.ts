@@ -3,7 +3,7 @@ import type { Atlas } from '../render/atlas';
 type Child = Node | string | number | null | undefined | false;
 type Props = Record<string, unknown> & { class?: string; onClick?: (e: MouseEvent) => void };
 
-/** Small DOM builder: `h('button.rbtn', { onClick }, icon('pause'))`. */
+/** 小巧的 DOM 构造器：`h('button.rbtn', { onClick }, icon('pause'))`。 */
 export function h<K extends keyof HTMLElementTagNameMap = 'div'>(spec: string, props?: Props | Child, ...kids: Child[]): HTMLElementTagNameMap[K] {
   const [tag, ...classes] = spec.split('.');
   const el = document.createElement(tag || 'div') as HTMLElementTagNameMap[K];
@@ -29,7 +29,7 @@ export function h<K extends keyof HTMLElementTagNameMap = 'div'>(spec: string, p
   return el;
 }
 
-// a full address, so it reads the same from an <img>, an inline style or a CSS custom property
+// 拼成完整地址，这样 <img>、内联样式与 CSS 自定义属性里读到的都一样
 const BASE = new URL(import.meta.env.BASE_URL + 'assets/ui/', document.baseURI).href;
 
 export function icon(name: string, cls = ''): HTMLImageElement {
@@ -45,7 +45,7 @@ export const uiAsset = (name: string): string => `${BASE}${name}.webp`;
 
 const portraitCache = new Map<string, string>();
 
-/** One frame of a drawing from the sprite sheets, as an image URL: used for the little portraits in the interface. */
+/** 精灵表里某一帧的图像地址：界面里的小头像用它。 */
 export function portrait(atlas: Atlas, key: string, frame = 0, pad = 0): string {
   const id = key + ':' + frame;
   const have = portraitCache.get(id);

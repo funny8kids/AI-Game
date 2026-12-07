@@ -1,5 +1,5 @@
 export type CoreTower = 'archer' | 'bombard' | 'storm' | 'guard';
-/** Each level after the first has one tower of its own, built once per game there. */
+/** 除第一关外，每一关都有自己专属的一座塔，在那一关里每局只能造一座。 */
 export type UniqueTower = 'beehive' | 'heron' | 'hearth' | 'harpoon' | 'mirror' | 'quench' | 'orrery';
 export type TowerKind = CoreTower | UniqueTower;
 export type EnemyKind =
@@ -15,7 +15,7 @@ export type SoldierKind = 'wickguard' | 'lamplighter';
 export type DamageKind = 'physical' | 'magic' | 'true';
 export type SpellKind = 'ember' | 'watch';
 export type LevelId = 'emberfall' | 'marigold' | 'mosswater' | 'frostspire' | 'saltwind' | 'dunehold' | 'kilnrock' | 'starfall';
-/** Each level has one mechanism of its own, worked with the third button (E). */
+/** 每一关都有自己专属的机制，用第三个按钮（E）发动。 */
 export type PowerKind = 'watchfires' | 'bale' | 'fork' | 'icewall' | 'ferry' | 'sun' | 'vents' | 'lens';
 export type Variant = 'wide' | 'tall';
 export type Difficulty = 'story' | 'normal' | 'veteran';
@@ -24,9 +24,9 @@ export interface EnemyDef {
   kind: EnemyKind;
   name: string;
   blurb: string;
-  /** Which drawn sprite set it uses, and how big it is drawn (height in metres). */
+  /** 它使用哪一套精灵图，以及画出来多大（高度以米计）。 */
   sprite: string;
-  /** The sprite set that stands in while this one's own drawings are not in the game yet. */
+  /** 它自己的画还没进游戏时，先用哪一套精灵图顶替。 */
   fallback?: string;
   height: number;
   hp: number;
@@ -41,21 +41,21 @@ export interface EnemyDef {
   melee: { dmg: [number, number]; cd: number };
   splitInto?: { kind: EnemyKind; count: number };
   heal?: { amount: number; radius: number; cd: number };
-  /** Moves in leaps: a pause to gather, then a bound. */
+  /** 跳跃前进：先停顿蓄力，再一跃而起。 */
   hop?: boolean;
-  /** 0..1: how much of any slowing it shrugs off. */
+  /** 0..1：它能甩开多少减速。 */
   slowRes?: number;
-  /** Fraction of its health it wins back each second it goes unhurt. */
+  /** 每秒没有受伤时回复的体力比例。 */
   regen?: number;
-  /** Below this share of its health it loses its temper and speeds up. */
+  /** 体力低于这个比例时它会暴怒加速。 */
   enrage?: { at: number; speed: number };
-  /** Calls up helpers as it walks. */
+  /** 一边走一边召唤帮手。 */
   summon?: { kind: EnemyKind; count: number; cd: number };
-  /** Runs hot: cold water cracks its armour twice as deep. */
+  /** 体温很高：被冷水浇过，甲胄裂得更深一倍。 */
   hot?: boolean;
-  /** Which sound it makes when it goes. */
-  voice?: 'goblin' | 'squeak' | 'splash' | 'bat';
-  /** Short tags shown on the "new foe" card. */
+  /** 它倒下时发出的声音。 */
+  voice?: 'scrap' | 'squeak' | 'splash' | 'wing';
+  /** 「新敌人」卡片上显示的简短标签。 */
   traits: string[];
 }
 
@@ -73,21 +73,21 @@ export interface TowerLevel {
   soldierHp?: number;
   soldierArmor?: number;
   respawn?: number;
-  /** Seconds a swarm stings, a soaking or a mark lasts. */
+  /** 虫群蜇咬、浸湿或标记持续多少秒。 */
   dur?: number;
-  /** Share of a foe's armour taken off while it is heated or soaked. */
+  /** 敌人被加热或浸湿时，护甲被削掉的比例。 */
   melt?: number;
-  /** Extra damage a marked foe takes from everything (0.25 = a quarter more). */
+  /** 被标记的敌人从所有来源多受伤害的比例（0.25 = 多四分之一）。 */
   mark?: number;
-  /** Foes marked at once. */
+  /** 同时被标记的敌人数量。 */
   targets?: number;
-  /** Seconds a harpooned flyer is held down on the road. */
+  /** 被鱼叉钉住的飞行敌人被按在路面上的秒数。 */
   ground?: number;
-  /** A ray heats up to this many times its first strength the longer it holds one foe. */
+  /** 光束照住同一个敌人越久，强度最多涨到最初的几倍。 */
   ramp?: number;
-  /** Share of armour a shot goes straight through. */
+  /** 这一发直接穿透的护甲比例。 */
   pierce?: number;
-  /** One-line summary of what this tier adds, for the upgrade button. */
+  /** 升级按钮上用一行说明这一级多了什么。 */
   note: string;
 }
 
@@ -98,9 +98,9 @@ export interface TowerDef {
   damage: DamageKind;
   hitsAir: boolean;
   levels: TowerLevel[];
-  /** The one level this tower belongs to (built once there); core towers have none. */
+  /** 这座塔专属的那一关（在那里每局只能造一座）；通用塔没有。 */
   home?: LevelId;
-  /** Words for the card's subtitle when the usual "damage · reach" does not say it. */
+  /** 当常见的「伤害 · 射程」说不清楚时，卡片副标题上写的字。 */
   kindWord?: string;
 }
 
@@ -122,12 +122,12 @@ export interface WaveGroup {
 
 export interface WaveDef {
   groups: WaveGroup[];
-  /** Seconds between the last spawn of this wave and the next wave arriving by itself. */
+  /** 这一波最后一个敌人出生后，到下一波自动到来之间的秒数。 */
   next: number;
 }
 
 export interface Light {
-  /** Map pixels, and height above the ground in metres. */
+  /** 地图像素，以及离地高度（米）。 */
   x: number;
   y: number;
   h: number;
@@ -146,14 +146,14 @@ export interface LayoutData {
   entrances: number[][];
   exit: number[];
   lantern: number[];
-  /** Height of the painted flame inside the lantern, map pixels. */
+  /** 灯里那团画出来的火苗的高度（地图像素）。 */
   flameH: number;
-  /** Metres before the end of the road at which a foe reaches the keep's doorway and springs at the lantern. */
+  /** 敌人走到离路终点多少米时抵达营门，扑向信标。 */
   gate: number;
   lights: Light[];
   occluders: number[][][];
   fires: number[][];
-  /** Where the level's own mechanism stands on the painting (map pixels). */
+  /** 这一关专属机制在画面上的位置（地图像素）。 */
   extras: {
     braziers?: number[][];
     fork?: number[];
@@ -168,42 +168,41 @@ export interface PowerDef {
   kind: PowerKind;
   name: string;
   blurb: string;
-  /** What to do, in a few words, for the hint line. */
+  /** 提示行上用几个字说明该做什么。 */
   how: string;
   cooldown: number;
-  /** True when the player picks a spot on the field for it. */
+  /** 为真时，需要玩家在场上选一个落点。 */
   aim: boolean;
   icon: string;
 }
 
 export interface LevelTheme {
-  /** Colour model for cels away from any fire (multiplied over the drawn colours). */
+  /** 远离火光时角色的配色模型（乘在画出来的颜色上）。 */
   ambient: [number, number, number];
-  /** Colour of fire light on cels and on the painting. */
+  /** 火光落在角色和画面上的颜色。 */
   warm: [number, number, number];
-  /** How much dynamic firelight shows on the painting (night levels: a lot; daylight: a little). */
+  /** 画面上动态火光的强度（夜战关多，白天关少）。 */
   lightGain: number;
-  /** Direction the key light comes from on screen, for cast shadows. */
+  /** 主光在屏幕上的方向，用来投影。 */
   shadowDir: [number, number];
   shadowLen: number;
   shadowColor: [number, number, number];
   shadowAlpha: number;
-  /** Final colour grade, over the whole frame. */
+  /** 整帧的最终调色。 */
   grade: { lift: [number, number, number]; gain: [number, number, number]; sat: number };
   /**
-   * The painting alone, before anything is drawn on it, so the cast stands off it the way cels stand off a painted
-   * background. `wb` multiplies every colour; `lo` and `hi` multiply in on top toward the darkest and the brightest
-   * parts (to take a yellow wash out of shadows, skies and pale stone and leave the middle tones be); `sat` is its
-   * saturation.
+   * 画面本身，在任何东西画上去之前：这样角色就像赛璐珞站在绘制背景前面那样分得开。
+   * `wb` 乘在每一种颜色上；`lo` 与 `hi` 再叠上去，分别往最暗处和最亮处乘
+   * （用来把阴影、天空与浅色石头上的一层黄去掉，中间调原样保留）；`sat` 是它的饱和度。
    */
   bg: { wb: [number, number, number]; lo: [number, number, number]; hi: [number, number, number]; sat: number };
   /**
-   * The cast against the painting: `own` is how much of its own paint a figure keeps away from fire (the rest takes
-   * the ambient colour), `ink` how dark the line drawn round its edge is (0 none, 1 the ink colour itself).
+   * 角色压在画面上：`own` 是它离火光的距离——自己的颜色还剩多少不被环境色吃掉，
+   * `ink` 是描在它边缘那条线有多黑（0 不描，1 就是墨色本身）。
    */
   cel: { own: number; ink: number };
   backdrop: [number, number, number];
-  /** Drifting bits in the air: embers, leaves, fireflies or snow. */
+  /** 空中飘动的碎屑：火星、落叶、萤火或雪。 */
   weather: 'embers' | 'leaves' | 'fireflies' | 'snow' | 'petals' | 'sand' | 'stars';
   music: string;
 }
@@ -214,13 +213,13 @@ export interface LevelDef {
   name: string;
   tagline: string;
   startGold: number;
-  /** Every foe on this level has its health multiplied by this. */
+  /** 这一关所有敌人的体力都要乘上这个系数。 */
   hp: number;
-  /** What a foe of the last wave pays, as a share of its bounty, falling evenly over the last third of the waves. */
+  /** 最后一波的敌人分到多少赏金（按其赏金的比例，在最后三分之一的波次里平均递减）。 */
   latePay?: number;
-  /** And by this on one layout or the other, so both play about as hard. */
+  /** 两种版式里其中一种再乘这个系数，让两边难度大致相同。 */
   layoutHp?: Partial<Record<Variant, number>>;
-  /** The last wave's foes are this much tougher again (0.5 = half as tough again), rising evenly from the first wave. */
+  /** 最后一波的敌人还要再硬这么多（0.5 = 再硬一半），从第一波起均匀递增。 */
   ramp?: number;
   waves: WaveDef[];
   theme: LevelTheme;

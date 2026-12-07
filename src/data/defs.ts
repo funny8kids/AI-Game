@@ -181,7 +181,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     melee: { dmg: [10, 16], cd: 1.4 }, traits: ['重甲', '怕电', '下手很重'],
   }),
   gloombat: foe({
-    kind: 'gloombat', name: '冷凝蝠', height: 1.0, voice: 'bat',
+    kind: 'gloombat', name: '冷凝蝠', height: 1.0, voice: 'wing',
     blurb: '驮着一罐冷凝剂，直奔信标。飞过你的机兵头顶。',
     hp: 26, speed: 1.95, bounty: 6, radius: 0.36, flying: true,
     melee: { dmg: [0, 0], cd: 9 }, traits: ['飞行', '无法拦截', '重炮打不到'],
@@ -214,7 +214,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     melee: { dmg: [10, 16], cd: 1.4 }, traits: ['罐体护甲', '重伤后冲锋', '怕电'],
   }),
   rookwing: foe({
-    kind: 'rookwing', name: '盗水鸦', fallback: 'gloombat', height: 1.0, voice: 'bat',
+    kind: 'rookwing', name: '盗水鸦', fallback: 'gloombat', height: 1.0, voice: 'wing',
     blurb: '偷了一只浇水壶，而且很清楚该往哪儿浇。',
     hp: 30, speed: 1.9, bounty: 6, radius: 0.36, flying: true,
     melee: { dmg: [0, 0], cd: 9 }, traits: ['飞行', '无法拦截', '重炮打不到'],
@@ -253,7 +253,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     melee: { dmg: [2, 4], cd: 0.9 }, traits: ['跳跃前进', '成簇出现'],
   }),
   glimmermoth: foe({
-    kind: 'glimmermoth', name: '磷光蛾', fallback: 'gloombat', height: 1.05, voice: 'bat',
+    kind: 'glimmermoth', name: '磷光蛾', fallback: 'gloombat', height: 1.05, voice: 'wing',
     blurb: '见不得一点火光。带着一片湿叶子来闷熄它。',
     hp: 34, speed: 1.8, mres: 0.5, bounty: 7, radius: 0.36, flying: true,
     melee: { dmg: [0, 0], cd: 9 }, traits: ['飞行', '抗电', '重炮打不到'],
@@ -286,7 +286,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     melee: { dmg: [11, 17], cd: 1.4 }, traits: ['冰甲', '无法减速', '怕电'],
   }),
   hailwing: foe({
-    kind: 'hailwing', name: '雹翼枭', fallback: 'gloombat', height: 1.05, voice: 'bat',
+    kind: 'hailwing', name: '雹翼枭', fallback: 'gloombat', height: 1.05, voice: 'wing',
     blurb: '一只猫头鹰，一颗雪球，一个非常明确的计划。',
     hp: 36, speed: 1.9, bounty: 7, radius: 0.36, flying: true, slowRes: 0.5,
     melee: { dmg: [0, 0], cd: 9 }, traits: ['飞行', '无法拦截', '难减速'],
@@ -318,7 +318,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     melee: { dmg: [12, 18], cd: 1.5 }, traits: ['最厚的护甲', '极慢', '怕电'],
   }),
   gullsnatch: foe({
-    kind: 'gullsnatch', name: '掠夺鸥', fallback: 'gloombat', height: 1.05, voice: 'bat',
+    kind: 'gullsnatch', name: '掠夺鸥', fallback: 'gloombat', height: 1.05, voice: 'wing',
     blurb: '偷薯条、偷帽子，偶尔偷火。',
     hp: 38, speed: 2.25, bounty: 7, radius: 0.36, flying: true,
     melee: { dmg: [0, 0], cd: 9 }, traits: ['飞得快', '无法拦截', '重炮打不到'],
@@ -352,7 +352,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     melee: { dmg: [12, 18], cd: 1.4 }, traits: ['陶罐护甲', '快倒下时狂奔', '怕电'],
   }),
   kitehawk: foe({
-    kind: 'kitehawk', name: '风隼', fallback: 'gloombat', height: 1.1, voice: 'bat',
+    kind: 'kitehawk', name: '风隼', fallback: 'gloombat', height: 1.1, voice: 'wing',
     blurb: '绕着一切看起来累的东西打转，比如一小团火。',
     hp: 48, speed: 1.8, armor: 0.2, bounty: 7, radius: 0.38, flying: true,
     melee: { dmg: [0, 0], cd: 9 }, traits: ['飞行', '飞行单位里的硬骨头', '重炮打不到'],
@@ -385,7 +385,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     melee: { dmg: [13, 20], cd: 1.4 }, traits: ['铁甲', '受伤就红眼', '下手极重'],
   }),
   smokewing: foe({
-    kind: 'smokewing', name: '烟翼蝠', fallback: 'gloombat', height: 1.05, voice: 'bat',
+    kind: 'smokewing', name: '烟翼蝠', fallback: 'gloombat', height: 1.05, voice: 'wing',
     blurb: '一团坏脾气，长了翅膀，还带着一对鼓风机。',
     hp: 50, speed: 1.9, armor: 0.5, bounty: 8, radius: 0.36, flying: true,
     melee: { dmg: [0, 0], cd: 9 }, traits: ['飞行', '脉冲弹只能穿透一半', '电弧不受影响'],
@@ -418,7 +418,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     melee: { dmg: [14, 22], cd: 1.4 }, traits: ['重甲', '同样抗电', '得把家底都拿出来'],
   }),
   umbrawing: foe({
-    kind: 'umbrawing', name: '影鸮', fallback: 'gloombat', height: 1.15, voice: 'bat',
+    kind: 'umbrawing', name: '影鸮', fallback: 'gloombat', height: 1.15, voice: 'wing',
     blurb: '从天上剪下来的一只鸮。带着终结一切的锥筒。',
     hp: 58, speed: 2.0, mres: 0.4, bounty: 8, radius: 0.38, flying: true,
     melee: { dmg: [0, 0], cd: 9 }, traits: ['飞行', '抗电', '重炮打不到'],

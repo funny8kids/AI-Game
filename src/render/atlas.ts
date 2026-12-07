@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import atlasData from '../data/atlas.json';
 
 export interface Anim {
-  /** Texture slot in the sprite shader. */
+  /** 精灵着色器里的贴图槽位。 */
   tex: number;
-  /** Atlas pixels per metre. */
+  /** 图集里每米多少像素。 */
   ppm: number;
-  /** Seconds each drawing is held. */
+  /** 每张图停多少秒。 */
   dur: number;
   n: number;
-  /** Six numbers per frame: x, y, w, h (atlas pixels) and the anchor inside the frame. */
+  /** 每帧六个数：x、y、w、h（图集像素），以及帧内的锚点。 */
   f: Float32Array;
   sw: number;
   sh: number;
@@ -25,7 +25,7 @@ export interface TowerMarks {
   crystal?: number[];
   door?: number[];
   glow?: number[];
-  /** The level towers' own parts: the hive's door, the heron's perch, the sun mirror, the quench spout, the orrery. */
+  /** 专属塔各自的部件：机巢的门、猎隼的栖架、聚光镜、急冷塔的喷口、轨道标记塔。 */
   hive?: number[];
   perch?: number[];
   mirror?: number[];
@@ -46,20 +46,20 @@ const raw = atlasData as unknown as {
   anims: Record<string, RawAnim>;
   towers: Record<string, TowerMarks>;
   heights?: Record<string, number>;
-  /** Metres one walk cycle carries a character forward, at the height it was drawn. */
+  /** 以它被画出的高度计算，一个行走周期让角色前进多少米。 */
   strides?: Record<string, number>;
-  /** Sprite sets that have a drawn close-up for the interface (assets/ui/portraits). */
+  /** 界面上有现成特写的精灵集（assets/ui/portraits）。 */
   portraits?: string[];
 };
 
-/** How many textures the sprite shader can have bound at once (see batch.ts). */
+/** 精灵着色器能同时绑定多少张贴图（见 batch.ts）。 */
 export const SLOTS = 14;
-/** Sheets every level needs; the rest are a level's own cast and come and go with it. */
+/** 每一关都要用到的图集；其余是这一关自己的阵容，随它来去。 */
 const COMMON = ['fx', 'towers', 'mech', 'wickguard', 'lamplighter', 'archer'];
 
 export type Tier = 'full' | 'half';
 
-/** Slot 0 is a tiny built-in texture: a solid white block (left) and a soft round dot (right). */
+/** 0 号槽是一张内置的小图：左边是纯白方块，右边是柔和的圆点。 */
 function builtin(): THREE.Texture {
   const c = document.createElement('canvas');
   c.width = 64;
@@ -83,11 +83,11 @@ function builtin(): THREE.Texture {
 }
 
 export class Atlas {
-  /** Always SLOTS long: the sprite batches hold this very array, so a sheet swapped in here is on screen next frame. */
+  /** 长度始终是 SLOTS：精灵批次直接持有这个数组，所以在这里换进来的图集下一帧就上屏。 */
   readonly textures: THREE.Texture[] = [];
   readonly anims = new Map<string, Anim>();
   readonly towers = raw.towers;
-  /** The white block and the soft dot, as one-frame animations. */
+  /** 白方块与柔圆点，各作为只有一帧的动画。 */
   readonly white: Anim;
   readonly dot: Anim;
   private readonly slotOf = new Map<string, number>();
@@ -136,7 +136,7 @@ export class Atlas {
     for (const an of this.bySheet.get(name) ?? []) an.tex = slot;
   }
 
-  /** The sheets every level shares. */
+  /** 每一关共用的图集。 */
   async load(tier: Tier, onProgress: (done: number, total: number) => void): Promise<void> {
     this.tier = tier;
     const names = COMMON.filter((n) => raw.sheets[n]);
@@ -150,14 +150,14 @@ export class Atlas {
     );
   }
 
-  /** True if this sprite set has been drawn and packed at all (whether or not it is loaded just now). */
+  /** 这套精灵是否已经画好并打包过（与此刻是否已加载无关）。 */
   exists(sheet: string): boolean {
     return !!raw.sheets[sheet];
   }
 
   /**
-   * Bring in the cast of the level about to be played and let the last level's go. Sheets both levels use stay put.
-   * Resolves when every drawing is ready to show.
+   * 把即将开打这一关的阵容换进来，把上一关的送走；两关都用到的图集原地不动。
+   * 所有图都准备好可以显示时兑现。
    */
   async useCast(sheets: string[]): Promise<void> {
     const job = ++this.castJob;
@@ -167,7 +167,7 @@ export class Atlas {
       for (const t of loaded) t?.dispose();
       return;
     }
-    // free the seats of anything not wanted any more
+    // 把不再需要的图腾出位置
     const free: number[] = [];
     for (let s = this.firstCast; s < SLOTS; s++) free.push(s);
     for (const [name, slot] of [...this.slotOf]) {
@@ -192,23 +192,23 @@ export class Atlas {
     return a;
   }
 
-  /** True if the drawing exists and its sheet is loaded. */
+  /** 这张图存在且它的图集已加载时为真。 */
   has(name: string): boolean {
     const a = this.anims.get(name);
     return !!a && a.tex >= 0;
   }
 
-  /** Metres tall a character's sheet was drawn at. */
+  /** 角色图集是按多少米高画的。 */
   heightOf(sprite: string): number {
     return raw.heights?.[sprite] ?? 1.3;
   }
 
-  /** Metres one walk cycle carries a character forward, at the height it was drawn; 0 if not measured. */
+  /** 以它被画出的高度计算，一个行走周期让角色前进多少米；没量过就是 0。 */
   strideOf(sprite: string): number {
     return raw.strides?.[sprite] ?? 0;
   }
 
-  /** True if this sprite set has a drawn close-up for the interface. */
+  /** 这套精灵是否有现成的界面特写。 */
   hasFace(sprite: string): boolean {
     return this.faces.has(sprite);
   }

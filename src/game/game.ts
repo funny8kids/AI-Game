@@ -16,7 +16,7 @@ export interface GameCallbacks extends ViewHooks {
 
 const STEP = 1 / 60;
 
-/** One play of one level: the simulation, its picture, the camera and what the player has selected. */
+/** 打一关：模拟、画面、镜头，以及玩家当前选中的东西。 */
 export class Game {
   readonly world: World;
   readonly view: GameView;
@@ -25,9 +25,9 @@ export class Game {
   paused = false;
   ended: { won: boolean; stars: number } | null = null;
   time = 0;
-  /** A tower kind armed with keys 1-4, built on the next empty pad that is tapped. */
+  /** 用 1-4 键选中的塔种，在下一次点到的空塔基上造起来。 */
   armed: TowerKind | null = null;
-  /** Which build option a touch player has previewed and must tap again to confirm. */
+  /** 触屏玩家预览过的建造选项，需要再点一次确认。 */
   preview: TowerKind | null = null;
   private acc = 0;
   private readonly seen = new Set<EnemyKind>();
@@ -35,7 +35,7 @@ export class Game {
   private fitX = 0;
   private fitY = 0;
   private play = { x0: 0, y0: 0, x1: 1, y1: 1 };
-  /** Camera the player is asking for; the real one eases toward it. */
+  /** 玩家想要的镜头；真正的镜头会平滑地靠过去。 */
   private want = { x: 0, y: 0, zoom: 1 };
   insetTop = 64;
   insetBottom = 0;
@@ -73,7 +73,7 @@ export class Game {
     const zw = r.vw / (p.x1 - p.x0);
     const zh = availH / (p.y1 - p.y0);
     this.fitZoom = Math.min(zw, zh);
-    // never show less than the painting can fill: if there is room to spare, let the picture grow to cover the screen
+    // 画面能铺满时绝不让画面变小：还有富余就把画面放大到铺满屏幕
     const cover = Math.max(r.vw / this.layout.size[0], r.vh / this.layout.size[1]);
     if (cover < this.fitZoom) this.fitZoom = Math.max(cover, this.fitZoom * 0.999);
     this.fitX = (p.x0 + p.x1) / 2;
@@ -96,7 +96,7 @@ export class Game {
     const hh = r.vh / 2 / w.zoom;
     const fw = r.vw / 2 / this.fitZoom;
     const fh = r.vh / 2 / this.fitZoom;
-    // you can look anywhere the fitted view shows, and no further
+    // 视野所及之处都能看，但不会更远
     const minX = this.fitX - fw + hw;
     const maxX = this.fitX + fw - hw;
     const minY = this.fitY - fh + hh;
@@ -124,7 +124,7 @@ export class Game {
     this.clampCam();
   }
 
-  // ------------------------------------------------------------------------------------------- frame
+  // ------------------------------------------------------------------------------------------- 每帧
   frame(dt: number): void {
     const r = this.r;
     this.time += dt;
@@ -166,7 +166,7 @@ export class Game {
     events.length = 0;
   }
 
-  // ------------------------------------------------------------------------------------------- selection + actions
+  // ------------------------------------------------------------------------------------------- 选择与操作
   get sel(): GameView['sel'] {
     return this.view.sel;
   }
@@ -210,11 +210,11 @@ export class Game {
     const g = this.view.ground(m.x, m.y);
     if (s.spell === 'watch') s.spellOk = this.world.nearestRoad(g.x, g.y).dist <= 1.8;
     else s.spellOk = true;
-    // the lens follows the pointer for as long as it burns
+    // 光束燃烧期间一直跟着指针
     if (!this.ended && !this.paused) this.world.mech.steer(g.x, g.y);
   }
 
-  /** A tap or click on the playfield at CSS pixel (sx, sy). */
+  /** 战场 CSS 像素坐标 (sx, sy) 处的一次点按或点击。 */
   tap(sx: number, sy: number): void {
     if (this.ended) return;
     const m = this.r.toMap(sx, sy);
@@ -326,8 +326,8 @@ export class Game {
   }
 
   /**
-   * The level's own power (E, or its button; `index` when one particular brazier or mooring was tapped).
-   * The ones that need a spot are armed like a spell and go off on the next tap.
+   * 这一关专属的力量（E 键或它的按钮；点到了某个具体火盆或泊位时带上 `index`）。
+   * 需要落点的力量会像法术一样先架起来，下一次点按时发动。
    */
   usePower(index = -1): void {
     if (this.ended || this.paused) return;
@@ -348,13 +348,13 @@ export class Game {
     else this.cb.denied('place');
   }
 
-  /** The towers on offer here: the core four, and this level's own (key 5). */
+  /** 这里可以造的塔：四种通用塔，加上这一关自己的那座（5 键）。 */
   get buildKinds(): TowerKind[] {
     const u = uniqueTower(this.level.id);
     return u ? [...TOWER_ORDER, u] : TOWER_ORDER;
   }
 
-  /** Keys 1-5: build on the open pad, or on the pad under the pointer, or arm for the next pad tapped. */
+  /** 1-5 键：在选中的空塔基上造、在指针下的塔基上造，或架起来等下一次点到的塔基。 */
   pickKind(index: number): void {
     const kind = this.buildKinds[index];
     if (!kind || this.ended) return;
@@ -372,7 +372,7 @@ export class Game {
     this.cb.selection();
   }
 
-  /** Move the pad cursor with arrow keys or a gamepad: the nearest pad in that direction. */
+  /** 用方向键或手柄移动塔基光标：那个方向上最近的塔基。 */
   stepPad(dx: number, dy: number): void {
     const w = this.world;
     const s = this.sel;
@@ -401,7 +401,7 @@ export class Game {
     if (best >= 0) this.selectPad(best);
   }
 
-  /** Screen position (CSS pixels) of a point given in ground metres, lifted by `up` metres. */
+  /** 地面米坐标给定的点在屏幕上的位置（CSS 像素），并抬高 `up` 米。 */
   screenOf(gx: number, gy: number, up = 0): { x: number; y: number } {
     return this.r.toScreen(gx * this.layout.ppu, gy * this.layout.ppu * this.layout.k - up * this.layout.ppu);
   }

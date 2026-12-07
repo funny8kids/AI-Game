@@ -1,4 +1,4 @@
-/** Small seeded generator so a level plays the same way for the same seed. */
+/** 小的带种子随机数发生器：同一个种子，关卡就打得一模一样。 */
 export class Rng {
   private s: number;
   constructor(seed = 1) {

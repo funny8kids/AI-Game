@@ -1,11 +1,11 @@
 /**
- * A road, stored twice: in ground metres (what the simulation measures with) and implicitly in map pixels
- * (x * ppu, y * ppu * k). Distance along it is always ground metres.
+ * 一条路存了两份：地面米（模拟用它来量），以及隐含的地图像素（x * ppu, y * ppu * k）。
+ * 沿路的距离始终以地面米计。
  */
 export interface PathSample {
   x: number;
   y: number;
-  /** Unit tangent on the ground. */
+  /** 地面上的单位切向量。 */
   tx: number;
   ty: number;
 }
@@ -32,7 +32,7 @@ export class Path {
   }
 
   private seg(d: number): number {
-    // binary search for the segment containing distance d
+    // 二分查找距离 d 所在的那一段
     let lo = 0;
     let hi = this.n - 2;
     while (lo < hi) {
@@ -43,7 +43,7 @@ export class Path {
     return lo;
   }
 
-  /** Centre line at distance d. */
+  /** 距离 d 处的中心线位置。 */
   at(d: number, out: PathSample): PathSample {
     const dd = d < 0 ? 0 : d > this.length ? this.length : d;
     const i = this.seg(dd);
@@ -55,7 +55,7 @@ export class Path {
     const by = this.ys[i + 1];
     out.x = ax + (bx - ax) * t;
     out.y = ay + (by - ay) * t;
-    // tangent smoothed over a short window so sprites do not snap round the facets of the polyline
+    // 切向量在短窗口内平滑，精灵才不会在折线的棱角上突然转向
     const j0 = Math.max(0, i - 1);
     const j1 = Math.min(this.n - 1, i + 2);
     let tx = this.xs[j1] - this.xs[j0];
@@ -65,7 +65,7 @@ export class Path {
     ty /= m;
     out.tx = tx;
     out.ty = ty;
-    // beyond the ends keep going straight, so things can walk in from off the road and out through the gate
+    // 两端之外继续直行，于是东西可以从路外走进来，也能从闸门走出去
     if (d < 0) {
       out.x += tx * d;
       out.y += ty * d;
@@ -77,8 +77,8 @@ export class Path {
   }
 
   /**
-   * Position at distance d, pushed sideways by `lanePx` pixels measured on screen (roads are painted with one
-   * on-screen width whichever way they run, so lanes have to be laid out in screen space too).
+   * 距离 d 处的位置，再按屏幕像素横向推开 `lanePx`（路无论怎么画，屏幕上宽度都一样，
+   * 所以车道也得在屏幕空间里排布）。
    */
   sample(d: number, lanePx: number, out: PathSample): PathSample {
     this.at(d, out);
@@ -94,7 +94,7 @@ export class Path {
     return out;
   }
 
-  /** Closest point of the centre line to (x, y): distance along the road and how far away it is. */
+  /** 中心线上离 (x, y) 最近的点：沿路的距离，以及它离得有多远。 */
   nearest(x: number, y: number): { d: number; dist: number } {
     let best = Infinity;
     let bd = 0;

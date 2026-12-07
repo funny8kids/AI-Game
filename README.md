@@ -90,11 +90,39 @@ src/
   data/         塔、怪物、关卡、道路布局、图集索引
   core/         数学、随机数、存档
 public/         游戏加载的美术、地图与声音
-tools/sim/      无头模拟，用来调整波次平衡
 ```
 
-`npm run sim` 会让脚本化的指挥官把每一关都打一遍，用来校准难度。
+## 素材与来源
+
+本作是 **The Last Lantern**（原作者 Kevin Ngo，MIT 许可）的换皮衍生：玩法、数值、关卡结构与动画时序沿用原作，
+美术、地图、音效与全部面向玩家的文案已重做为《废土信标》的科幻废土设定。
+
+原版的 MIT 许可条款保留如下：
+
+```
+MIT License
+
+Copyright (c) Kevin Ngo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## 许可
 
-MIT。
+本仓库以 MIT 许可发布，条款同上。

@@ -13,7 +13,7 @@ void main() {
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }`;
 
-/** Firelight gathered at low resolution: pools are soft, so a quarter-size buffer is plenty. */
+/** 以低分辨率收集的火光：光晕本就很柔，四分之一大小的缓冲足够。 */
 const LIGHT_FRAG = /* glsl */ `precision highp float;
 in vec2 vUv;
 out vec4 o;
@@ -63,7 +63,7 @@ uniform vec3 uBgLo;
 uniform vec3 uBgHi;
 uniform float uBgSat;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-// the painting's own grade: white balance, more of it toward the darkest and the brightest parts, then saturation
+// 画面自己的调色：白平衡，往最暗和最亮处多压一点，再加饱和度
 vec3 paint(vec3 c) {
   float l = dot(c, vec3(0.3, 0.55, 0.15));
   c *= uBgWb * mix(vec3(1.0), uBgHi, smoothstep(0.3, 0.9, l)) * mix(uBgLo, vec3(1.0), smoothstep(0.05, 0.4, l));
@@ -74,7 +74,7 @@ float ring(vec2 p, vec4 r) {
   if (r.w <= 0.0) return 0.0;
   vec2 d = (p - r.xy) * vec2(1.0, 2.0);
   float q = length(d);
-  // a chalked line with a slightly uneven hand, and a breath of fill inside it
+  // 一道手画得略不匀的粉线，里面再留一点填充
   float ang = atan(d.y, d.x);
   float wob = sin(ang * 9.0 + uTime * 0.6) * 1.6 + sin(ang * 23.0) * 0.8;
   float w = 2.2 / uZoom;
@@ -90,8 +90,8 @@ void main() {
   float outside = max(max(-uv.x, uv.x - 1.0), max(-uv.y, uv.y - 1.0));
   vec3 col;
   if (outside > 0.0) {
-    // beyond the edge of the painting: only its broad colours, far out of focus and dimmed, like the dark card
-    // around a cel setup. Nothing sharp is carried across the edge, so nothing streaks.
+    // 画面之外：只剩大块的颜色，失焦得厉害又压暗，像赛璐珞摄影台周围的黑卡纸。
+    // 边缘之外不带任何清晰的东西，所以不会拖出条纹。
     vec2 m = 1.0 - abs(1.0 - mod(uv, 2.0));
     float k = smoothstep(0.0, 1.0, clamp(outside * 9.0, 0.0, 1.0));
     vec3 soft = paint(textureLod(uMap, m, 6.0).rgb);
@@ -99,15 +99,15 @@ void main() {
     col = mix(soft * 0.86, far, k);
   } else {
     col = paint(texture(uMap, uv).rgb);
-    // the last sliver of the painting goes out of focus too, so the edge is a soft one
+    // 画面最后一丝也失焦，于是边界是软的
     float edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y) * (uMapSize.y / uMapSize.x));
     float e = 1.0 - smoothstep(0.0, 0.011, edge);
     if (e > 0.0) col = mix(col, paint(textureLod(uMap, uv, 6.0).rgb) * 0.86, e * e);
   }
   float sh = texture(uShadow, vUv).r;
   col = mix(col, uShadowCol + col * 0.3, sh * uShadowA);
-  // firelight is added to the night the background was painted in: what the surface would show by fire alone.
-  // A cast shadow is where the fire cannot reach, so it keeps most of that light out too.
+  // 火光是叠加在背景原有的夜色之上的：这是地面只靠火会呈现的样子。
+  // 投影就是火照不到的地方，所以那里同样挡掉了大部分火光。
   vec3 light = texture(uLight, vUv).rgb * 2.0 * uLightGain * (1.0 - sh * 0.85);
   float lum = dot(col, vec3(0.3, 0.55, 0.15));
   col += (col * 0.55 + lum * 0.6) * light * 2.1;
@@ -117,7 +117,7 @@ void main() {
     col *= 1.0 - uDim.w * (0.14 + 0.5 * f);
   }
   if (uSpot.w > 0.0) {
-    // a patch of strong light lying on the ground, whatever the hour: a shaft of sun, the pool of a lens
+    // 一块落在地上的强光，不管什么时辰：一道日光，一束透镜的光斑
     vec2 d = (p - uSpot.xy) * vec2(1.0, 2.0);
     float f = 1.0 - smoothstep(uSpot.z * 0.45, uSpot.z, length(d));
     col += (col * 0.7 + 0.07) * uSpotCol * (f * uSpot.w) * (1.0 - sh * 0.6);
@@ -155,8 +155,8 @@ void main() {
 }`;
 
 /**
- * The last step: make the frame look photographed off cels onto 35mm print stock, the way a 1990s animated
- * feature reached the screen. Soft, grainy, a touch of halation on the fires, a gently unsteady gate.
+ * 最后一步：让这一帧看起来像是从赛璐珞翻拍到 35mm 胶片上的，
+ * 就像九十年代动画长片上映时的样子。柔和、带颗粒，火焰边缘有点光晕，片门微微不稳。
  */
 const FILM_FRAG = /* glsl */ `precision highp float;
 in vec2 vUv;
@@ -172,8 +172,8 @@ uniform vec3 uGain;
 uniform float uSat;
 uniform float uSoft;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-// film grain: integer-hashed value noise, smoothly interpolated and laid at an angle to the pixel grid,
-// so it has no rows or columns of its own (a per-pixel hash on a square lattice reads as scan lines)
+// 胶片颗粒：整数散列的值噪声，平滑插值后斜着铺在像素网格上，
+// 这样它自己没有横竖纹（在方格上逐像素散列会看成扫描线）
 uint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
 float rnd(ivec2 p, uint f) { return float(pcg(uint(p.x) + pcg(uint(p.y) + pcg(f))) >> 8) * (1.0 / 16777216.0); }
 float vnoise(vec2 p, uint f) {
@@ -187,27 +187,27 @@ void main() {
   float f = uFrame;
   vec3 c = texture(uScene, uv).rgb;
   if (uFilm > 0.0) {
-    // lens + print softness, light enough that the ink lines of the cels stay crisp
+    // 镜头与印放的柔化，轻到赛璐珞的墨线仍然利落
     vec2 px = 1.0 / uRes;
     vec3 soft = (texture(uScene, uv + px * vec2(0.9, 0.9)).rgb + texture(uScene, uv + px * vec2(-0.9, 0.9)).rgb
                + texture(uScene, uv + px * vec2(0.9, -0.9)).rgb + texture(uScene, uv + px * vec2(-0.9, -0.9)).rgb) * 0.25;
     c = mix(c, soft, uSoft * uFilm);
-    // halation: bright fire bleeds a little warm light into the emulsion around it
+    // 光晕：明亮的火焰会往四周的乳剂里渗出一点暖光
     vec3 bloom = texture(uBloom, uv).rgb;
     c += bloom * vec3(1.0, 0.62, 0.38) * 0.2 * uFilm;
-    // print response: gentle shoulder, slightly lifted blacks, a little extra colour
+    // 印放曲线：柔和的肩部，黑位略提，颜色多一点
     float l = dot(c, vec3(0.3, 0.55, 0.15));
     c = mix(vec3(l), c, mix(1.0, 1.07, uFilm) * uSat);
     c = c * (1.0 + 0.06 * uFilm) / (1.0 + 0.06 * uFilm * c);
     c = (c * (1.0 - 0.022 * uFilm) + vec3(0.021, 0.02, 0.02) * uFilm) * uGain + uLift;
-    // exposure breathing, barely
+    // 曝光的呼吸，几乎看不出来
     c *= 1.0 + (hash(vec2(f, 3.3)) - 0.5) * 0.006 * uFilm;
-    // grain: two sizes of soft clump, strongest in the mid-tones
+    // 颗粒：两种大小的柔和团块，中间调最明显
     uint fi = uint(f);
     vec2 gp = gl_FragCoord.xy;
     float g = vnoise(mat2(0.891, 0.454, -0.454, 0.891) * gp / 1.9, fi) + vnoise(mat2(0.530, -0.848, 0.848, 0.530) * gp / 1.25, fi + 977u) - 1.0;
     c += g * 0.046 * uFilm * (0.35 + 0.65 * (1.0 - abs(l * 2.0 - 1.0)));
-    // the odd speck of dust on a frame
+    // 偶尔落在片子上的灰尘
     vec2 cell = floor(vUv * vec2(14.0, 9.0));
     float pick = hash(cell + f * 3.1);
     if (pick > 0.9965) {
@@ -215,7 +215,7 @@ void main() {
       float d = length((vUv - ctr) * uRes) ;
       c *= 1.0 - 0.5 * uFilm * (1.0 - smoothstep(0.6, 2.2, d));
     }
-    // vignette from the projector lens
+    // 放映镜头的暗角
     vec2 q = vUv - 0.5;
     c *= 1.0 - dot(q, q) * 0.42 * uFilm;
   } else {
@@ -252,7 +252,7 @@ export class Renderer {
   readonly atlas = new Atlas();
   world!: SpriteBatch;
   shadows!: SpriteBatch;
-  /** View size in CSS pixels. */
+  /** 视口尺寸（CSS 像素）。 */
   vw = 1;
   vh = 1;
   dpr = 1;
@@ -260,7 +260,7 @@ export class Renderer {
   shakeX = 0;
   shakeY = 0;
   film = 1;
-  /** How much the film pass softens the frame (0 none). */
+  /** 胶片这一步把画面柔化到什么程度（0 表示不柔化）。 */
   soft = 0.2;
   fade = 1;
   readonly tier: Tier;
@@ -344,7 +344,7 @@ export class Renderer {
     const h = Math.max(1, this.canvas.clientHeight);
     const coarse = matchMedia('(pointer: coarse)').matches;
     const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 2 : 2);
-    // keep the frame buffer within reason on very large displays
+    // 在超大的屏幕上把帧缓冲控制在合理范围内
     const scale = Math.min(1, Math.sqrt((2560 * 1440) / (w * h * dpr * dpr)));
     this.dpr = dpr * scale;
     this.vw = w;
@@ -360,7 +360,7 @@ export class Renderer {
     this.bloomB.setSize(pw >> 2, ph >> 2);
   }
 
-  /** Load the painting for a level. Returns once it is on the GPU. */
+  /** 载入这一关的画面。上传 GPU 之后才返回。 */
   async setMap(url: string, layout: LayoutData, theme: LevelTheme): Promise<void> {
     const loader = new THREE.TextureLoader();
     const t = await loader.loadAsync(url);
@@ -384,7 +384,7 @@ export class Renderer {
     this.applyGrade(theme);
   }
 
-  /** Take up a land's grade: the painting's own, and the whole frame's. Cheap, so it can follow a slider. */
+  /** 套用这片废土的调色：画面自己的，以及整帧的。很便宜，所以能跟着滑杆实时变。 */
   applyGrade(theme: LevelTheme): void {
     const u = (this.mapMesh.material as THREE.RawShaderMaterial).uniforms;
     (u.uBgWb.value as THREE.Vector3).fromArray(theme.bg.wb);
@@ -406,7 +406,7 @@ export class Renderer {
     this.lightN = 0;
   }
 
-  /** x, y in map pixels; radius in map pixels along the ground's x. */
+  /** x、y 是地图像素；半径按地面 x 方向的地图像素计。 */
   light(x: number, y: number, radius: number, r: number, g: number, b: number, power: number): void {
     if (this.lightN >= MAX_LIGHTS || power <= 0.001) return;
     this.lightData[this.lightN].set(x, y, radius, power);
@@ -423,7 +423,7 @@ export class Renderer {
     ((this.mapMesh.material as THREE.RawShaderMaterial).uniforms.uGlow.value as THREE.Vector4).set(x, y, radius, alpha);
   }
 
-  /** A patch of strong light on the ground that shows in daylight too. Radius in map pixels along x. */
+  /** 落在地上、白天也看得见的一块强光。半径按 x 方向的地图像素计。 */
   setSpot(x: number, y: number, radius: number, alpha: number, r = 1, g = 0.9, b = 0.6): void {
     const u = (this.mapMesh.material as THREE.RawShaderMaterial).uniforms;
     (u.uSpot.value as THREE.Vector4).set(x, y, radius, alpha);
@@ -434,7 +434,7 @@ export class Renderer {
     ((this.mapMesh.material as THREE.RawShaderMaterial).uniforms.uDim.value as THREE.Vector4).set(x, y, radius, amount);
   }
 
-  /** Map pixels to CSS pixels. */
+  /** 地图像素换算成 CSS 像素。 */
   toScreen(x: number, y: number): { x: number; y: number } {
     return { x: (x - this.cam.x) * this.cam.zoom + this.vw / 2, y: (y - this.cam.y) * this.cam.zoom + this.vh / 2 };
   }

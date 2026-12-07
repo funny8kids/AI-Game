@@ -4,11 +4,11 @@ export interface InputHost {
   game(): Game | null;
   togglePause(): void;
   toggleSpeed(): void;
-  /** Escape / B: close whatever is open. Returns true if something was closed. */
+  /** Esc / B：关掉当前打开的东西。确实关掉了东西就返回 true。 */
   back(): boolean;
-  /** True when a menu screen is up and the playfield should ignore input. */
+  /** 菜单界面开着、战场应当忽略输入时为真。 */
   blocked(): boolean;
-  /** Move between the buttons of whatever menu is up, or press the one in focus. */
+  /** 在当前菜单的按钮之间移动，或按下处于焦点的那一个。 */
   menu(dir: 'l' | 'r' | 'u' | 'd' | 'ok'): void;
 }
 
@@ -21,7 +21,7 @@ interface Ptr {
   type: string;
 }
 
-/** Mouse, touch, keyboard and gamepad, all turned into the same handful of game actions. */
+/** 鼠标、触屏、键盘与手柄，最后都变成同样那几个游戏动作。 */
 export class Input {
   private readonly ptrs = new Map<number, Ptr>();
   private pinch = 0;
@@ -69,7 +69,7 @@ export class Input {
     try {
       this.el.setPointerCapture(e.pointerId);
     } catch {
-      /* not capturable */
+      /* 抓不到焦点 */
     }
     if (this.ptrs.size === 2) {
       const [a, b] = [...this.ptrs.values()];
@@ -154,14 +154,14 @@ export class Input {
     else if (k === 'ArrowUp') g.stepPad(0, -1);
     else if (k === 'ArrowDown') g.stepPad(0, 1);
     else if (k === 'Enter') {
-      // with a pad open, Enter builds the previewed tower; with a tower open it upgrades
+      // 塔基选中时回车造出预览的塔；塔选中时回车升级
       if (g.sel.pad >= 0 && g.preview) g.build(g.preview);
       else if (g.sel.tower) g.upgrade();
     } else return;
     if (k.startsWith('Arrow')) e.preventDefault();
   }
 
-  /** Gamepad: call once a frame. */
+  /** 手柄：每帧调用一次。 */
   poll(dt: number): void {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     let gp: Gamepad | null = null;
@@ -192,7 +192,7 @@ export class Input {
       if (hit(0)) this.host.menu('ok');
     } else if (g) {
       if (g.sel.spell) {
-        // steer the spell marker with the stick
+        // 用摇杆操纵法术落点
         const s = g.sel;
         const sp = (900 * dt) / g.r.cam.zoom;
         s.pointerX += ax * sp;
@@ -237,7 +237,7 @@ export class Input {
 
   private nav(g: Game, dir: string): void {
     if (g.sel.pad >= 0 && (dir === 'l' || dir === 'r')) {
-      // cycle the build options
+      // 轮换建造选项
       const order = g.buildKinds;
       const i = g.preview ? order.indexOf(g.preview) : -1;
       const n = (i + (dir === 'r' ? 1 : order.length - 1) + (i < 0 && dir === 'l' ? 1 : 0)) % order.length;

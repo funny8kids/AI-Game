@@ -9,40 +9,40 @@ import { HERON_SPEED, LANE_PX, POSE_TIME, RAY_WARM, hopPhase, type Enemy, type G
 import { CHEER_TIME, DEATH_TIME, FLINCH_TIME, GLOAT_TIME, HOLDS, POSE_DRAWING, READY_BEAT, attackTime, drawingAt } from './acting';
 import { spriteOf } from './sprites';
 
-/** Things the view asks the rest of the game to do. */
+/** 视图要游戏别处去做的事。 */
 export interface ViewHooks {
   sfx(name: string, mapX?: number, gain?: number): void;
   coin(mapX: number, mapY: number, amount: number): void;
-  /** A foe has reached the lantern and taken `lives` from it. */
+  /** 一个敌人到了信标前，从信标上拿走了 `lives` 点能量。 */
   lifeLost(mapX: number, mapY: number, lives: number): void;
 }
 
-/** The sound each kind of voice makes when its owner goes. */
-const VOICE = { goblin: 'goblin_die', squeak: 'squeak', splash: 'splash', bat: 'bat_die' } as const;
+/** 各类嗓音的主人倒下时发出的声音。 */
+const VOICE = { scrap: 'scrap_die', squeak: 'squeak', splash: 'splash', wing: 'wing_die' } as const;
 const tmpS: PathSample = { x: 0, y: 0, tx: 1, ty: 0 };
-/** Which way each drawing of a cannon turntable points, degrees clockwise on screen from "right". */
+/** 炮塔转台每一张图指向的方向，以屏幕上的「右」为起点顺时针数度数。 */
 const CANNON_ANGLES = [
   [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330],
   [0, 30, 60, 90, 120, 165, 180, 210, 240, 270, 300, 330],
   [0, 25, 55, 90, 125, 155, 180, 195, 235, 270, 305, 335],
 ];
 const FLY_ALT = 1.55;
-/** How high a flyer pinned by a harpoon skims along, metres. */
-/** Flags added to a figure's lift (see batch.ts): INK draws the ink line round it, CEL the edge light as well. */
+/** 被鱼叉钉住的飞行敌人贴着地面滑行的高度（米）。 */
+/** 加到角色提亮值上的标记（见 batch.ts）：INK 画出它周围的墨线，CEL 还加上边缘光。 */
 const INK = 2;
 const CEL = 3;
-/** The ink the cast was drawn in, for the line round its edge. */
+/** 角色们作画时用的墨色，用来画它们边缘的那条线。 */
 const INK_COL = [0.1, 0.055, 0.12] as const;
 const LOW_ALT = 0.32;
-/** The heron: how tall it is drawn, metres, how long its stab takes, and how high it bows its flight. */
+/** 猎隼：画出来多高（米）、一次扑击要多久、飞行时拱起多高。 */
 const HERON_H = 0.86;
 const STAB_TIME = 0.56;
 const HERON_ARC = 0.55;
-/** The flame in each hearth's fire, by tier: the open pit, the oven, the forge. */
+/** 热熔炉每一级的火焰：明炉、砖炉、锻炉。 */
 const HEARTH_FLAME = [0.5, 0.36, 0.42];
 /**
- * Standing about: the settled drawings from each fighter's own sheet, held as a slow moving hold
- * (drawing number, seconds held).
+ * 站着发呆：取每个战斗者自己那张图上的定型画面，慢慢地一张张轮换
+ * （图号，停留秒数）。
  */
 const IDLE: Record<string, number[][]> = {
   wickguard: [[0, 1.3], [7, 0.2], [6, 1.1], [7, 0.2]],
@@ -58,11 +58,11 @@ function idleFrame(seq: number[][], t: number): number {
   }
   return seq[0][0];
 }
-/** Time on "threes": idle movement steps like held cels rather than gliding. */
+/** 计时按「三拍」：待机的移动像定格的画那样一步步走，而不是滑过去。 */
 const held = (t: number): number => Math.floor(t * 8) / 8;
 
 interface EnemyView {
-  /** The sprite set it is drawn with, and the scale that brings that set to this foe's height. */
+  /** 画它时用的精灵图集，以及把这套图缩到这个敌人身高的比例。 */
   sprite: string;
   scale: number;
   t: number;
@@ -73,26 +73,26 @@ interface EnemyView {
   healSeq: number;
   hitSeq: number;
   flash: number;
-  /** Seconds before another hit may flash this one again. */
+  /** 距离下一次命中还能让它闪多少秒。 */
   cool: number;
   lastStep: number;
-  /** How far through its walk it is, in whole cycles, and the seconds one cycle takes at full speed. */
+  /** 走路走到了第几个整步循环，以及满速时一个循环要几秒。 */
   cyc: number;
   cycT: number;
   poseSeq: number;
-  /** A flyer knocked about in the air: seconds into the tumble, or -1. */
+  /** 被撞得在空中翻跟头的飞行敌人：翻了几秒，或者 -1。 */
   flinch: number;
   hp: number;
-  /** A turn waiting for the next footfall, and how long it has waited. */
+  /** 一次转身正在等下一个落脚点，以及已经等了多久。 */
   wantDir: 0 | 1 | 2;
   wantFlip: boolean;
   waited: number;
-  /** How high it flies just now, metres: a flyer pinned by a harpoon sinks, and rises again when it shakes free. */
+  /** 它此刻飞得多高（米）：被鱼叉钉住的飞行敌人会往下沉，挣脱后又升起来。 */
   alt: number;
 }
 interface SoldierView {
   t: number;
-  /** Seconds spent standing still, and this one's own offset so a squad never moves as one. */
+  /** 站着没动的时间，以及它自己的那点错开，好让一队人不会齐步走。 */
   idle: number;
   ph: number;
   dir: 0 | 1 | 2;
@@ -100,9 +100,9 @@ interface SoldierView {
   atkSeq: number;
   hitSeq: number;
   flash: number;
-  /** Seconds into a flinch, or -1. */
+  /** 踉跄到了第几秒，或者 -1。 */
   flinch: number;
-  /** Seconds into a cheer (negative while waiting for its turn), or null. */
+  /** 欢呼到了第几秒（等着轮到自己时为负数），或者 null。 */
   cheer: number | null;
 }
 interface TowerView {
@@ -116,14 +116,14 @@ interface TowerView {
   pop: number;
   fromLevel: number;
   glow: number;
-  /** A heron roost's bird, once it has been seen. */
+  /** 猎隼台上那只隼，出现过一次之后就记在这里。 */
   bird: Bird | null;
-  /** Seconds since this tower last made a sound of its own (the ones that would chime on every shot wait a while). */
+  /** 这座塔上一次自己出声是在多少秒前（每发都会响的那种要等上一阵子）。 */
   quiet: number;
 }
 /**
- * The heron off a roost. It sits on its perch until the roost fires, flies out along the shot, stabs, and flies home.
- * Positions are map pixels: the ground point under it and how high above that it is.
+ * 从隼台上飞出的猎隼。它栖在架上，直到台子开火，然后顺着弹道飞出去、扑击，再飞回来。
+ * 位置都是地图像素：它脚下的地面点，以及离那个地面点有多高。
  */
 interface Bird {
   state: 'perch' | 'out' | 'stab' | 'home';
@@ -137,27 +137,27 @@ interface Bird {
   dur: number;
   shot: Shot | null;
   flip: boolean;
-  /** Where its stab lands: height above the ground. */
+  /** 它的扑击落在哪里：离地多高。 */
   alt1: number;
 }
-/** A harpoon in flight, then being wound back in on its line. */
+/** 飞行中的鱼叉，之后沿着它的线被绞回来。 */
 interface Harpoon {
   shot: Shot;
   tower: Tower;
-  /** Map pixels: where it leaves the gun and how high above its tower's ground that is; how high it passes its mark. */
+  /** 地图像素：它从哪里射出炮口、离炮塔的地面有多高；它掠过目标时又有多高。 */
   mx: number;
   my: number;
   h0: number;
   hT: number;
-  /** Where along its flight it passes its mark (0..1). */
+  /** 它在飞行途中的哪一段掠过目标（0..1）。 */
   uT: number;
-  /** Seconds into the wind-back, or -1 while it is still flying; and where it stopped. */
+  /** 绞回到第几秒，或者还在飞时为 -1；以及它停在了哪里。 */
   reel: number;
   ex: number;
   ey: number;
   rot: number;
 }
-/** The thin line an orrery draws to each foe it marks. */
+/** 轨道标记塔画给每个被它标记的敌人的那条细线。 */
 interface Thread {
   x: number;
   y: number;
@@ -178,9 +178,9 @@ interface Fx {
   vy: number;
   tint: number;
 }
-/** A foe that has got past the defence, in the air on its way to the flame. */
+/** 突破了防线、正飞向火焰的敌人。 */
 interface Leaper {
-  /** A boss first stands and gloats for this long, playing `pre`. */
+  /** 大个先站着得意这么久，这期间放 `pre`。 */
   wait: number;
   pre: Anim | null;
   an: Anim;
@@ -208,10 +208,10 @@ interface Spark {
   t: number;
   life: number;
   len: number;
-  /** Ice rather than fire. */
+  /** 是冰不是火。 */
   cold?: boolean;
 }
-/** A loose drawn scrap thrown into the air: straw off the bale. */
+/** 抛到空中的一块画出来的碎屑：草垛上掉下来的稻草。 */
 interface Bit {
   an: Anim;
   x: number;
@@ -276,7 +276,7 @@ export interface Selection {
   tower: Tower | null;
   ghost: TowerKind | null;
   rally: boolean;
-  /** A spell being aimed, or the level's own power ('power') when that is one you aim. */
+  /** 正在瞄准的法术，或者这一关专属的力量（'power'），只要它是要瞄准的那种。 */
   spell: 'ember' | 'watch' | 'power' | null;
   pointerX: number;
   pointerY: number;
@@ -286,7 +286,7 @@ export interface Selection {
 export class GameView {
   readonly sel: Selection = { hoverPad: -1, pad: -1, tower: null, ghost: null, rally: false, spell: null, pointerX: 0, pointerY: 0, spellOk: true };
   shake = 0;
-  /** The player has asked their system for less motion: no screen shake. */
+  /** 玩家已经向系统要求少些动效：不要画面抖动。 */
   private readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private readonly ev = new Map<number, EnemyView>();
   private readonly sv = new Map<number, SoldierView>();
@@ -298,23 +298,23 @@ export class GameView {
   private scorch: { x: number; y: number; t: number; s: number }[] = [];
   private motes: Mote[] = [];
   private leapers: Leaper[] = [];
-  /** Foes on the field last frame: when that drops to none, the wave is beaten. */
+  /** 上一帧场上的敌人数：掉到零就说明这一波打赢了。 */
   private foesWere = 0;
   private sparks: Spark[] = [];
-  /** Lives the sim has already taken whose taker has not reached the flame yet: the counter waits for the hit. */
+  /** 模拟已经扣掉、但扣它的那个还没扑到火焰上的能量：计数要等命中才算。 */
   livesInFlight = 0;
-  /** How much darker than daylight the level's own colour model is: lifts the cels of a night level a little. */
+  /** 这一关自身的配色比白天暗多少：夜里会把角色的画提亮一点。 */
   private readonly lift: number;
   private lights: LightRec[] = [];
   private readonly ppu: number;
   private readonly kk: number;
   private time = 0;
-  /** 0..1, how tall the lantern flame stands; follows lives with a lag. */
+  /** 0..1，信标火焰立得多高；跟着能量走，但慢半拍。 */
   private flame = 1;
   private gutter = 0;
   private readonly A: Record<string, Anim> = {};
   private ringA = 0;
-  /** Drawings for the level's own mechanism (whichever of them have been drawn). */
+  /** 这一关专属机制的那些画（画过哪几张就存哪几张）。 */
   private readonly MA: Record<string, Anim> = {};
   private bits: Bit[] = [];
   private baleAng = 0;
@@ -326,7 +326,7 @@ export class GameView {
   private forkSide: [number, number] = [-1, 1];
   private harpoons: Harpoon[] = [];
   private threads: Thread[] = [];
-  /** How far each swarm of bees has spread out over its foes (0 bunched up, 1 spread over them). */
+  /** 每一群蜂在它的猎物上方散开了多少（0 是挤成一团，1 是铺满它们）。 */
   private readonly spread = new Map<number, number>();
   private lx = 0;
   private ly = 0;
@@ -342,14 +342,14 @@ export class GameView {
     for (const n of ['flame', 'puff', 'explosion', 'flash', 'spark', 'ember_hit', 'coin', 'meteor', 'heal', 'sparkle']) this.A[n] = r.atlas.get('fx.' + n);
     for (const n of ['scaffold', 'arrow', 'bomb', 'block', 'mallet', 'flag', 'scorch', 'shield', 'lantern']) this.A[n] = r.atlas.get('prop.' + n);
     for (const n of ['jet', 'shatter']) if (r.atlas.has('fx.' + n)) this.A[n] = r.atlas.get('fx.' + n);
-    // the level's own tower and what it throws (only the level whose tower it is has these loaded)
+    // 这一关专属的塔和它投出来的东西（只有那一关的塔才有这些图）
     for (const n of ['bee', 'harpoon', 'drop', 'star']) if (r.atlas.has('prop.' + n)) this.A[n] = r.atlas.get('prop.' + n);
     if (r.atlas.has('fx.splash')) this.A.splash = r.atlas.get('fx.splash');
     for (const n of ['perch', 'fly_side', 'strike']) if (r.atlas.has('heron.' + n)) this.A['heron_' + n] = r.atlas.get('heron.' + n);
     for (const n of ['brazier', 'bale', 'signpost', 'ice', 'buoy', 'straw', 'raft']) if (r.atlas.has('mech.' + n)) this.MA[n] = r.atlas.get('mech.' + n);
     const f = world.mech.fork;
     if (f) {
-      // which side of the post each arm of the road leaves by, so the lamp hangs over the road it lights
+      // 路的两条岔各从柱子哪一边出去，好让灯正好悬在它照着的那条路上
       const a = Math.sign(f.arms[0].x - f.x) || -1;
       const b = Math.sign(f.arms[1].x - f.x) || 1;
       this.forkSide = a !== b ? [a, b] : f.arms[0].x < f.arms[1].x ? [-1, 1] : [1, -1];
@@ -361,8 +361,8 @@ export class GameView {
   }
 
   /**
-   * Seconds one walk cycle takes at full speed: as long as the drawn stride takes to cover the ground, so the feet stay
-   * put. The heavy ones move far slower than their legs are long; for them the beat is kept from dragging.
+   * 满速时走完一个步循环要几秒：画出来的步幅要刚好盖住地面，脚才不会打滑。
+   * 沉重的家伙腿短却走得慢得多；它们那种步子被压住，不至于拖沓。
    */
   private cycleTime(sprite: string, e: Enemy): number {
     const stride = this.r.atlas.strideOf(sprite);
@@ -385,7 +385,7 @@ export class GameView {
     return y * this.ppu * this.kk;
   }
 
-  // ----------------------------------------------------------------------------------------- events
+  // ----------------------------------------------------------------------------------------- 事件
   handle(events: GameEvent[]): void {
     for (const e of events) {
       switch (e.type) {
@@ -403,7 +403,7 @@ export class GameView {
           } else this.spawnFx('puff', x, y, 0.7, y + 2);
           this.ev.delete(en.id);
           if (e.bounty > 0) this.hooks.coin(x, y - en.def.height * this.ppu * 0.5, e.bounty);
-          this.hooks.sfx(en.def.boss ? 'boss_die' : VOICE[en.def.voice ?? 'goblin'], x);
+          this.hooks.sfx(en.def.boss ? 'boss_die' : VOICE[en.def.voice ?? 'scrap'], x);
           if (en.def.boss) {
             this.shake = Math.max(this.shake, 0.7);
             this.spawnFx('puff', x, y, 2.2, y + 2);
@@ -411,7 +411,7 @@ export class GameView {
           break;
         }
         case 'leak': {
-          // through the gate: it springs at the lantern, and the hit lands when it gets there
+          // 从闸门进来：它朝信标扑过去，命中要等它扑到跟前
           const en = e.enemy;
           const ev = this.ev.get(en.id);
           const sprite = ev?.sprite ?? spriteOf(this.r.atlas, en.def);
@@ -424,7 +424,7 @@ export class GameView {
           const an = pounce ? this.r.atlas.get(atk) : this.r.atlas.get(sprite + (en.def.flying ? '.fly_side' : '.walk_side'));
           this.lightAt(x, gy);
           const tint = this.tintFor(Math.max(this.llv, 0.35), this.theme.cel.own);
-          // the big one only has to reach up; the rest have to jump for it. The big one gloats first.
+          // 大个只要伸手就够，其余的得跳起来够它。大个先得意一番。
           const reach = boss ? 0.34 : 1;
           const gloat = sprite + '.gloat';
           const pre = boss && this.r.atlas.has(gloat) ? this.r.atlas.get(gloat) : null;
@@ -465,7 +465,7 @@ export class GameView {
           break;
         }
         case 'strike': {
-          // the heron lands its stab beside its prey, on the side it came in from
+          // 猎隼把扑击落在猎物旁边，落在它飞来的那一侧
           const t = e.tower;
           const x = this.px(e.x);
           const y = this.py(e.y);
@@ -496,7 +496,7 @@ export class GameView {
           break;
         }
         case 'grounded':
-          // pinned: it comes down with a bump of dust; shaken free, it beats its way back up
+          // 被钉住：它带着一身尘土落下来；挣脱之后，靠扑腾再飞回去
           if (!e.up) this.spawnFx('puff', this.px(e.enemy.x), this.py(e.enemy.y), 0.5, this.py(e.enemy.y) + 2);
           break;
         case 'marked': {
@@ -508,7 +508,7 @@ export class GameView {
           for (const en of e.targets) this.threads.push({ x: ox, y: oy, e: en, t: 0 });
           const v = this.tview(t);
           v.glow = 1;
-          // a soft chime now and then, or for the big one; not on every mark
+          // 偶尔一声轻响，大个那一声；不是每标一个都响
           if (v.quiet > 4 || e.targets.some((q) => q.def.boss)) {
             this.hooks.sfx('star', ox, 0.3);
             v.quiet = 0;
@@ -527,9 +527,9 @@ export class GameView {
           const x = this.px(e.x);
           const y = this.py(e.y);
           if (e.from === 'jet') {
-            // the quench tower's water comes down: a splash, and steam off anything hot it caught
+            // 急冷塔的水落下：一声水响，被它浇到的热东西冒起汽
             if (this.A.splash) this.spawnFx('splash', x, y, 0.85 + e.level * 0.1, y + 6);
-            // (no hiss for the steam: on this level a hiss is the warning that a vent is about to go)
+            //（蒸汽不出声：这一关里那声嘶嘶正是通风口要喷的预警）
             this.hooks.sfx('splash', x, 0.45);
             for (const en of this.world.enemies) {
               if (!en.alive || !en.def.hot || en.flying || Math.hypot(en.x - e.x, en.y - e.y) - en.def.radius * 0.6 > e.r) continue;
@@ -688,7 +688,7 @@ export class GameView {
     return v;
   }
 
-  /** Where a roost's heron stands when it is home: the ground under the perch, and the perch's height above it. */
+  /** 隼台上的猎隼归位时站在哪里：栖木下的地面，以及栖木离它多高。 */
   private perchOf(t: Tower): [number, number, number] {
     const m = this.marks(t);
     const p = m.perch ?? [0, -m.height];
@@ -704,24 +704,24 @@ export class GameView {
     return v.bird;
   }
 
-  /** The heron, one frame on: out along its shot, through its stab, and home again. */
+  /** 猎隼走完一帧：顺着弹道飞出去、扑击一下、再飞回来。 */
   private stepBird(t: Tower, b: Bird, dt: number): void {
     const [px, py, palt] = this.perchOf(t);
     b.t += dt;
     if (t.buildT > 0) {
-      // the roost is being rebuilt: it waits nearby, and is back on the new perch when that stands
+      // 隼台正在重建：它在旁边等着，等新架立好就回到新的栖木上
       b.state = 'perch';
       b.shot = null;
     }
     if (b.state === 'out') {
       const s = b.shot;
       if (!s || (!s.alive && b.t > 0.05)) {
-        // its prey was taken from under it: back home
+        // 猎物从它脚下被抢走了：回家
         b.state = 'home';
         b.t = 0;
       } else {
         const u = sat(s.t / s.dur);
-        // it comes down beside its prey, not on top of it
+        // 它落在猎物旁边，不落在猎物身上
         const tx = this.px(s.tx);
         const side = b.x0 <= tx ? -1 : 1;
         const ex = tx + side * ((s.target?.def.radius ?? 0.4) + 0.38) * this.ppu;
@@ -755,7 +755,7 @@ export class GameView {
       b.x = px;
       b.y = py;
       b.alt = palt;
-      // keeps an eye on the road it last fished
+      // 它盯着上次捕猎的那条路
       b.flip = t.aimX < t.x;
     }
   }
@@ -766,7 +766,7 @@ export class GameView {
     const a = Math.atan2(this.py(t.aimY) - this.py(t.y), this.px(t.aimX) - this.px(t.x));
     const v = this.tview(t);
     v.angle = a;
-    // the muzzle: out along the barrel from the turntable
+    // 炮口：从转台顺着炮管伸出去
     const reach = (0.45 + t.level * 0.08) * this.ppu;
     const mx = this.px(t.x) + g[0] * this.ppu + Math.cos(a) * reach;
     const my = this.py(t.y) + (g[1] - 0.18) * this.ppu + Math.sin(a) * reach * 0.6;
@@ -777,14 +777,14 @@ export class GameView {
     this.harpoons.push({ shot: s, tower: t, mx, my, h0: this.py(t.y) - my, hT, uT, reel: -1, ex: mx, ey: my, rot: a });
   }
 
-  /** Where a flying harpoon is, map pixels, a little way (`u`, 0..1) along its flight. */
+  /** 飞行中的鱼叉在哪儿，地图像素，飞行路上的某一点（`u`，0..1）。 */
   private harpoonAt(h: Harpoon, u: number): [number, number] {
     const s = h.shot;
     const gx = lerp(this.px(s.sx), this.px(s.tx), u);
     const gy = lerp(this.py(s.sy), this.py(s.ty), u);
-    // it leaves the gun high and passes its mark at the mark's own height, and keeps on down that line, never below the ground
+    // 它从炮口高高地射出，在目标自己的高度上掠过目标，然后顺着那条线一直往下，永不入地
     const ht = Math.max(0.12 * this.ppu, h.h0 + ((h.hT - h.h0) * u) / h.uT);
-    // start from the muzzle rather than the tower's foot
+    // 从炮口起算，而不是从塔脚起算
     const k = sat(u * 6);
     return [lerp(h.mx, gx, k), lerp(h.my, gy - ht, k)];
   }
@@ -795,7 +795,7 @@ export class GameView {
     return f;
   }
 
-  /** The pounce lands: the flame is hit, sparks fly, smoke comes off the wick, and the life is counted. */
+  /** 扑击落地：火焰被击中，火星四溅，灯芯冒出烟，能量照记。 */
   private strike(l: Leaper): void {
     const L = this.layout.lantern;
     const fh = this.layout.flameH;
@@ -817,8 +817,8 @@ export class GameView {
     this.hooks.lifeLost(L[0], L[1] - fh, l.lives);
   }
 
-  // ----------------------------------------------------------------------------------------- lighting helpers
-  /** Firelight reaching a point on the ground: level in `llv`, and which way a shadow would be pushed in `lx, ly`. */
+  // ----------------------------------------------------------------------------------------- 光照辅助
+  /** 照到地面某点的火光：强度记在 `llv`，影子会被推向的方向记在 `lx, ly`。 */
   private lightAt(x: number, y: number): void {
     let lv = 0;
     let sx = this.theme.shadowDir[0] * this.theme.shadowLen;
@@ -831,7 +831,7 @@ export class GameView {
       const f = (1 - q) * (1 - q) * L.power;
       lv += f;
       const d = Math.sqrt(dx * dx + dy * dy) || 1;
-      // shadows stretch away from a fire, longer the nearer it burns
+      // 影子背着火拉长，火烧得越近，影越长
       sx += (dx / d) * f * 2.2;
       sy += ((dy / d) * f * 2.2) * 0.5;
     }
@@ -846,19 +846,19 @@ export class GameView {
   }
 
   private readonly tintOut: [number, number, number] = [1, 1, 1];
-  /** The colour model a cel is painted with: the level's own away from fire, warm and bright beside it. */
+  /** 一张画用的配色模型：离火远时用这一关自己的颜色，靠近火就又暖又亮。 */
   private tintFor(lv: number, own = 0): [number, number, number] {
     const a = this.theme.ambient;
     const w = this.theme.warm;
     const o = this.tintOut;
-    // `own`: how much of its own paint a figure keeps in the dark (the night tints the scenery more than the cast)
+    // `own`：一个角色在黑暗里保留多少自己的颜色（夜色给布景的染色比给角色的重）
     o[0] = lerp(lerp(a[0], 1, own), 1.0 + w[0] * 0.12, lv);
     o[1] = lerp(lerp(a[1], 1, own), 0.96 + w[1] * 0.08, lv);
     o[2] = lerp(lerp(a[2], 1, own), 0.86 + w[2] * 0.05, lv);
     return o;
   }
 
-  // ----------------------------------------------------------------------------------------- per-frame update
+  // ----------------------------------------------------------------------------------------- 每帧更新
   update(dt: number, simDt: number): void {
     this.time += dt;
     const w = this.world;
@@ -878,7 +878,7 @@ export class GameView {
       const moving = !(e.blocker && e.engaged) && !e.atWall && e.poseT <= 0;
       const sp = w.speedOf(e) / e.def.speed;
       v.t += simDt;
-      // the feet keep pace with the ground: a slowed foe steps slowly
+      // 脚要跟得上地面：被减速的敌人步子也慢
       if (moving) v.cyc += (simDt / v.cycT) * (e.flying ? 0.55 + 0.45 * sp : Math.max(0.2, sp));
       if (v.act >= 0) v.act += simDt;
       if (e.atkSeq !== v.atkSeq) {
@@ -887,11 +887,11 @@ export class GameView {
       }
       v.healSeq = e.healSeq;
       if (e.poseSeq !== v.poseSeq) {
-        // a drawn moment takes over from whatever blow was being drawn
+        // 画出来的定格姿势接替掉原来在画的那一下
         v.poseSeq = e.poseSeq;
         v.act = -1;
       }
-      // a flyer hit hard tumbles in the air
+      // 飞行单位挨了重击，在空中翻跟头
       if (e.def.flying && v.flinch < 0 && (v.hp - e.hp) / e.maxHp >= 0.14) v.flinch = 0;
       v.hp = e.hp;
       if (v.flinch >= 0) {
@@ -900,7 +900,7 @@ export class GameView {
       }
       if (e.hitSeq !== v.hitSeq) {
         v.hitSeq = e.hitSeq;
-        // a foe under steady fire blinks now and then rather than turning white; the big ones blink least
+        // 被持续打着的敌人是偶尔眨一下眼，而不是整个变白；大个眨得最少
         if (v.cool <= 0) {
           v.flash = 1;
           v.cool = e.def.boss ? 0.45 : 0.2;
@@ -908,8 +908,8 @@ export class GameView {
       }
       v.cool -= dt;
       v.flash = Math.max(0, v.flash - dt * 9);
-      // facing: pick the drawing set from the way the road runs on screen, with a little stickiness; a walker turns on
-      // a footfall rather than mid-stride
+      // 朝向：按路上在屏幕里的走向挑一组画，带一点黏性；走路的是在落脚时转身，
+      // 不是走到一半换向
       const sx = e.tx;
       const sy = e.ty * this.kk;
       if (moving) {
@@ -951,7 +951,7 @@ export class GameView {
       if (s.hitSeq !== v.hitSeq) {
         v.hitSeq = s.hitSeq;
         if (v.flash < 0.3) v.flash = 1;
-        // knocked back on his heels, unless he is in the middle of a swing of his own
+        // 被打得踉跄后退，除非他自己正抡到一半
         if (v.act < 0 && v.flinch < 0) v.flinch = 0;
       }
       if (v.flinch >= 0) {
@@ -959,7 +959,7 @@ export class GameView {
         if (v.flinch >= FLINCH_TIME) v.flinch = -1;
       }
       if (v.cheer !== null) {
-        // waits until he is back at his post, then plays
+        // 等他回到岗位上再欢呼
         if (v.cheer >= 0 || s.state === 'idle') v.cheer += simDt;
         if (v.cheer >= CHEER_TIME || v.act >= 0 || w.enemies.length > 0 || (v.cheer >= 0 && s.state !== 'idle')) v.cheer = null;
       }
@@ -969,7 +969,7 @@ export class GameView {
       if (ax + ay > 0.2) v.dir = ax > ay * 0.6 ? 0 : s.vy > 0 ? 1 : 2;
       else v.dir = 0;
     }
-    // a wave beaten: every soldier cheers, each a moment after the last
+    // 一波打赢了：每个战士都欢呼，一个比一个晚一点点
     const foes = w.enemies.length;
     if (foes === 0 && this.foesWere > 0 && (w.nextIn !== null || w.state === 'won')) {
       for (const s of w.soldiers) {
@@ -990,7 +990,7 @@ export class GameView {
         v.since = 0;
         v.shooter ^= 1;
         v.recoil = 1;
-        // a sun mirror turning its ray on: heard when it starts up, not on every change of foe
+        // 聚光镜把光束转过来：启动的时候才听得见，不是每换一个目标都响
         if (t.kind === 'mirror' && t.beam && v.quiet > 3) {
           this.hooks.sfx('lens', this.px(t.x), 0.55);
           v.quiet = 0;
@@ -1013,7 +1013,7 @@ export class GameView {
         v.angle += angDiff(v.angle, want) * Math.min(1, simDt * 7);
       }
       if (t.kind === 'heron') this.stepBird(t, this.birdOf(t), simDt);
-      // building: the storeys land one after another
+      // 建造中：一层一层落下来
       if (t.buildT > 0) {
         const p = 1 - t.buildT / t.buildDur;
         const want = p < 0.2 ? 0 : Math.min(4, 1 + Math.floor((p - 0.2) / 0.16));
@@ -1031,7 +1031,7 @@ export class GameView {
         v.slices = 0;
       }
     }
-    // tidy the records of things that are gone
+    // 收拾掉已经不在了的东西的记录
     if (this.ev.size > w.enemies.length + 24) {
       const alive = new Set(w.enemies.map((e) => e.id));
       for (const id of this.ev.keys()) if (!alive.has(id)) this.ev.delete(id);
@@ -1045,7 +1045,7 @@ export class GameView {
       f.y += f.vy * simDt;
     }
     this.fx = this.fx.filter((f) => f.t < f.an.dur * f.an.n);
-    // harpoons: once one has flown its length it is wound back in along its line
+    // 鱼叉：飞完一段路就沿着它的线被绞回来
     for (const h of this.harpoons) {
       if (h.reel < 0) {
         if (h.shot.alive && h.tower.alive) continue;
@@ -1061,7 +1061,7 @@ export class GameView {
     this.harpoons = this.harpoons.filter((h) => h.reel < 0.42 && h.tower.alive);
     for (const th of this.threads) th.t += simDt;
     this.threads = this.threads.filter((th) => th.t < 0.5);
-    // bees spread out over the knot of foes they are stinging, and bunch up to fly
+    // 蜂群在它们蜇的那堆敌人上方散开，回巢时又挤成一团
     for (const s of this.world.swarms) {
       const k = this.spread.get(s.id) ?? 0;
       this.spread.set(s.id, k + ((s.arrived && !s.home ? 1 : 0) - k) * Math.min(1, simDt * 3));
@@ -1108,7 +1108,7 @@ export class GameView {
     this.flame += (target - this.flame) * Math.min(1, dt * 2.5);
     this.gutter = Math.max(0, this.gutter - dt * 1.4);
     this.shake = Math.max(0, this.shake - dt * 2.6);
-    // a jolt that rocks and settles rather than a buzz of fresh noise every frame; none if motion is turned down
+    // 一下摇撼之后慢慢停下，而不是每帧都来一阵新噪声；关掉动效时完全没有
     const amp = this.calm ? 0 : (this.shake * this.shake * 8) / Math.max(0.2, this.r.cam.zoom);
     const t = this.time;
     this.r.shakeX = amp * (0.6 * Math.sin(t * 37) + 0.4 * Math.sin(t * 59 + 1.3));
@@ -1129,7 +1129,7 @@ export class GameView {
     while (this.motes.length < want) {
       const m: Mote = { x: x0 + Math.random() * vw, y: y0 + Math.random() * vh, vx: 0, vy: 0, life: Math.random() * 6, max: 4 + Math.random() * 5, size: 1, ph: Math.random() * 6.28 };
       if (kind === 'embers') {
-        // most embers come off the lantern, the rest drift across the pass
+        // 大部分火星来自信标，其余的飘过隘口
         if (Math.random() < 0.6) {
           m.x = this.layout.lantern[0] + (Math.random() - 0.5) * 120;
           m.y = this.layout.lantern[1] - Math.random() * 120;
@@ -1181,7 +1181,7 @@ export class GameView {
     this.motes = this.motes.filter((m) => m.life < m.max && m.x > x0 - 200 && m.x < x0 + vw + 200 && m.y > y0 - 200 && m.y < y0 + vh + 200);
   }
 
-  // ----------------------------------------------------------------------------------------- drawing
+  // ----------------------------------------------------------------------------------------- 绘制
   draw(): void {
     const r = this.r;
     const w = this.world;
@@ -1190,7 +1190,7 @@ export class GameView {
     const ppu = this.ppu;
     B.begin();
     S.begin();
-    // the edge light comes from where the shadows point away from
+    // 边缘光从影子背对的方向照过来
     const am = this.theme.ambient;
     const rimK = clamp(this.lift * 1.5, 0.14, 0.6);
     B.setRim(-this.theme.shadowDir[0], this.theme.shadowDir[1], 1.7 * r.dpr, rimK, lerp(am[0], 1, 0.55), lerp(am[1], 1, 0.55), lerp(am[2], 1, 0.55));
@@ -1203,7 +1203,7 @@ export class GameView {
     };
     const flick = (seed: number, sp = 1): number => 0.86 + 0.09 * Math.sin(this.time * 9.1 * sp + seed) + 0.05 * Math.sin(this.time * 23.3 * sp + seed * 1.7);
 
-    // --- the lantern
+    // --- 信标
     const L = this.layout.lantern;
     const gut = this.gutter > 0 ? 1 - 0.55 * this.gutter * (0.6 + 0.4 * Math.sin(this.time * 46)) : 1;
     const flameLv = this.flame * gut;
@@ -1221,7 +1221,7 @@ export class GameView {
       const u = f.t / f.dur;
       addLight(f.x, f.y, f.radius, f.r, f.g, f.b, f.power * (1 - u) * (1 - u));
     }
-    // --- towers' own fires
+    // --- 塔自己的火
     for (const t of w.towers) {
       if (t.buildT > 0) continue;
       const m = this.marks(t);
@@ -1231,7 +1231,7 @@ export class GameView {
       else if (t.kind === 'guard') addLight(x, y + 70, 330, warm[0], warm[1], warm[2], 0.3 * flick(t.id, 0.6));
       else if (t.kind === 'storm') addLight(x, y + 30, 360, 0.5, 0.74, 1, 0.2 + 0.4 * (this.tv.get(t.id)?.glow ?? 0));
       else if (t.kind === 'hearth') {
-        // the hearth's warmth reaches about as far as its heat does
+        // 炉子的暖意照到多远，和它的热一样远
         const reach = w.towerLevel(t).range * ppu * 0.85;
         addLight(x + (m.flame ? m.flame[0] : 0) * ppu, y + 50, reach, warm[0], warm[1], warm[2], 0.4 * flick(t.id, 0.8));
       } else if (t.kind === 'mirror' && t.beam && t.beam.alive) {
@@ -1247,31 +1247,31 @@ export class GameView {
     }
     for (const s of w.soldiers) addLight(this.px(s.x), this.py(s.y) + 10, s.kind === 'lamplighter' ? 250 : 200, warm[0], warm[1], warm[2], (s.kind === 'lamplighter' ? 0.24 : 0.17) * flick(s.id, 0.7));
 
-    // --- ground marks
+    // --- 地面的痕迹
     for (let i = 0; i < this.scorch.length; i++) {
       const s = this.scorch[i];
       B.put(this.A.scorch, 0, s.x, s.y, -1e6 + i, s.s, false, 1, 1, 1, 0.7 * sat((14 - s.t) / 4));
     }
 
-    // --- the level's own mechanism
+    // --- 这一关专属的机制
     this.drawMech(addLight, flick);
 
-    // --- towers
+    // --- 塔
     for (const t of w.towers) this.drawTower(t);
     this.drawSelection();
 
-    // --- soldiers
+    // --- 战士
     for (const s of w.soldiers) this.drawSoldier(s);
-    // --- enemies
+    // --- 敌人
     for (const e of w.enemies) this.drawEnemy(e);
 
-    // --- the fallen play out their exits
+    // --- 倒下的把各自的收场演完
     for (const c of this.corpses) {
       const fr = drawingAt(HOLDS.death, c.an.n, DEATH_TIME, c.t);
       B.put(c.an, fr, c.x, c.y - c.alt * ppu, c.y + 0.5, c.scale, c.flip, c.r, c.g, c.b, 1, 0, 0, 0, 1, 1, CEL + this.lift);
     }
 
-    // --- shots
+    // --- 弹道
     for (const s of w.shots) {
       if (s.t < 0) continue;
       const u = Math.min(1, s.t / s.dur);
@@ -1318,7 +1318,7 @@ export class GameView {
       } else if (s.kind === 'jet') {
         this.drawJet(s, u);
       } else if (s.kind === 'heron' || s.kind === 'harpoon') {
-        // the heron and the harpoons are drawn on their own, below
+        // 猎隼和鱼叉在下面单独画
       } else {
         const x = this.px(s.tx);
         const gy = this.py(s.ty);
@@ -1329,7 +1329,7 @@ export class GameView {
       }
     }
 
-    // --- the level towers' own doings
+    // --- 这一关的塔们自己的动静
     for (const h of this.harpoons) this.drawHarpoon(h);
     for (const t of w.towers) {
       if (t.kind === 'heron' && t.buildT <= 0) this.drawBird(t);
@@ -1337,7 +1337,7 @@ export class GameView {
     }
     for (const s of w.swarms) this.drawSwarm(s);
     for (const th of this.threads) {
-      // a thread of starlight to each foe the orrery marks, gone in half a second
+      // 一道星光连到每个被标记的敌人，半秒就没
       const e = th.e;
       if (!e.alive) continue;
       const ev = this.ev.get(e.id);
@@ -1347,20 +1347,20 @@ export class GameView {
       const a = (1 - u) * (1 - u);
       const len = Math.hypot(ex - th.x, ey - th.y);
       const ang = Math.atan2(ey - th.y, ex - th.x);
-      // it is drawn out from the orrery to the foe over the first moment
+      // 开头的片刻里，它从标记塔一直画到敌人身上
       const reach = len * sat(th.t / 0.12);
       B.rect(r.atlas.white, th.x, th.y, reach, 5, 2e5, 0.7, 0.8, 1, 0.22 * a, 0.6, ang);
       B.rect(r.atlas.white, th.x, th.y, reach, 1.8, 2e5 + 1, 1, 0.97, 0.86, 0.85 * a, 0.4, ang);
     }
 
-    // --- drawn effects
+    // --- 画出来的特效
     for (const f of this.fx) {
       const fr = Math.min(f.an.n - 1, Math.floor(f.t / f.an.dur));
       if (f.rot !== 0 || f.flipY) B.putRot(f.an, fr, f.x, f.y, f.key, f.scale, f.rot, f.tint, f.tint, f.tint, 1, f.add, f.flipY);
       else B.put(f.an, fr, f.x, f.y, f.key, f.scale, false, f.tint, f.tint, f.tint, 1, 0, f.add);
     }
 
-    // --- foes in mid-pounce at the lantern, and what flies off the flame when they land
+    // --- 正扑向信标的敌人，以及它们落地时从火焰上飞起的东西
     for (const l of this.leapers) {
       if (l.wait > 0 && l.pre) {
         const fr = drawingAt(HOLDS.gloat, l.pre.n, GLOAT_TIME, GLOAT_TIME - l.wait);
@@ -1371,7 +1371,7 @@ export class GameView {
       const u = Math.min(1, l.t / l.dur);
       const x = lerp(l.x0, l.x1, u);
       const y = lerp(l.y0, l.y1, u) - l.arc * 4 * u * (1 - u);
-      // stretched along the jump, the way a cel is drawn at speed
+      // 顺着跳跃的方向拉长，就像画高速动作时那样
       const st = 1 + 0.1 * Math.sin(u * Math.PI);
       B.put(l.an, l.fr, x, y, 9e4, l.scale * (l.boss ? 1 : lerp(1, 0.86, u)), l.flip, l.r, l.g, l.b, 1, 0, 0, 0, 1, st, CEL + this.lift);
     }
@@ -1387,7 +1387,7 @@ export class GameView {
       B.putRot(b.an, 0, b.x, b.y, b.key, b.scale, b.rot, 1, 1, 1, sat((1 - u) * 3));
     }
 
-    // --- lightning: a thin two-tone line, redrawn with a new jitter on every held frame
+    // --- 闪电：一条细的双色线，每停住一帧就换个抖动重画一次
     for (const b of this.bolts) {
       const hold = Math.floor(b.t * 14);
       const a = b.t < b.dur * 0.7 ? 1 : 1 - (b.t - b.dur * 0.7) / (b.dur * 0.3);
@@ -1420,7 +1420,7 @@ export class GameView {
       }
     }
 
-    // --- air
+    // --- 空中
     this.drawMotes();
   }
 
@@ -1448,7 +1448,7 @@ export class GameView {
     }
   }
 
-  // ----------------------------------------------------------------------------------------- the level's own mechanism
+  // ----------------------------------------------------------------------------------------- 这一关专属的机制
   private strawBurst(x: number, y: number, n: number): void {
     const an = this.MA.straw;
     if (!an) return;
@@ -1549,7 +1549,7 @@ export class GameView {
     this.wallFlash = Math.max(0, this.wallFlash - dt * 6);
     const b = M.bale;
     if (b) {
-      // it turns the way it travels: toward the far end of the road
+      // 它朝着自己滚动的方向转：朝路的另一头
       this.baleAng += ((b.roll - this.baleRoll) / 0.95) * (b.tx > 0 ? -1 : 1);
       this.baleRoll = b.roll;
       this.strawT -= simDt;
@@ -1569,7 +1569,7 @@ export class GameView {
         f.vy = -90;
       }
       if (M.sun) {
-        // sparks of sun on the roofs it is blessing
+        // 天光落在它照亮的屋顶上，溅出火星
         for (const t of this.world.towers) {
           if (t.buildT > 0 || M.hasteOf(t) <= 1 || Math.random() > 0.3) continue;
           const h = this.marks(t).height * this.ppu;
@@ -1627,7 +1627,7 @@ export class GameView {
         this.lightAt(x, y);
         const t = this.tintFor(Math.max(this.llv, 0.8));
         S.rect(dot, x - 120, y - 40, 240, 80, 0, 1, 1, 1, 0.8);
-        // a little bounce over the ruts
+        // 越过车辙时轻轻颠一下
         const hopY = Math.abs(Math.sin(b.roll * 1.9)) * 10;
         B.putRot(A.bale, 0, x, y - 0.95 * ppu - hopY, y + 30, 1, this.baleAng, t[0], t[1], t[2], 1);
         break;
@@ -1639,7 +1639,7 @@ export class GameView {
         const y = this.py(f.y);
         S.rect(dot, x - 40, y - 14, 80, 28, 0, 1, 1, 1, 0.7);
         prop(A.signpost, x, y, y);
-        // the lamp swings across to the other arm when the post is turned
+        // 灯柱一转，灯就荡到另一条岔路上
         const u = sat((w.time - f.turned) / 0.35);
         const side = lerp(this.forkSide[f.to === 0 ? 1 : 0], this.forkSide[f.to], u * u * (3 - 2 * u));
         const lx = x + side * 0.56 * ppu;
@@ -1648,7 +1648,7 @@ export class GameView {
         addLight(lx, y + 20, 330, warm[0], warm[1], warm[2], 0.5 * flick(7.7, 0.7));
         const arm = f.arms[f.to];
         addLight(this.px(arm.x), this.py(arm.y), 300, warm[0], warm[1], warm[2], 0.42 * u);
-        // lamplight beads run down the arm that is open
+        // 灯光顺着开着的那条岔路一路洒下去
         const path = w.paths[f.to];
         for (let i = 0; i < 6; i++) {
           const along = (i + this.time * 0.9) % 6;
@@ -1671,7 +1671,7 @@ export class GameView {
         const half = this.layout.roadHalf * 1.05;
         const wl = M.wall;
         if (!wl) {
-          // a line of frost on the road where the wall will stand, brighter when it is ready to call
+          // 冰闸将要立起的地方，先在路面上画一道霜线，快要召唤时更亮
           const a = M.ready ? 0.3 + 0.08 * Math.sin(this.time * 3) : 0.1;
           for (let i = 0; i < 7; i++) {
             const o = ((i - 3) / 3) * half;
@@ -1703,7 +1703,7 @@ export class GameView {
         const hot = s.pad === rf.pad ? 0.16 : s.hoverPad === rf.pad && !w.pads[rf.pad].tower ? 0.1 + 0.03 * Math.sin(this.time * 4) : 0;
         S.rect(dot, x - 270, y - 105, 540, 230, 0, 1, 1, 1, 0.55);
         if (rf.moving) {
-          // a wake behind it
+          // 身后的一道水痕
           const g = rf.stops[rf.goal];
           const back = g.x > rf.x ? -1 : 1;
           for (let i = 0; i < 4; i++) B.rect(dot, x + back * (250 + i * 46) - 30, y + 40 + Math.sin(this.time * 6 + i) * 6 - 6, 60, 12, -4e5, 1, 1, 1, 0.3 - i * 0.06);
@@ -1774,7 +1774,7 @@ export class GameView {
     }
   }
 
-  /** The quench tower's water: a short string of drops arcing from its spout, the first one leading. */
+  /** 急冷塔喷出的水：从喷口甩出的一小串水珠，头一颗领着。 */
   private drawJet(s: Shot, u: number): void {
     const an = this.A.drop;
     if (!an) return;
@@ -1795,7 +1795,7 @@ export class GameView {
     const y1 = this.py(s.ty);
     const arc = (0.35 + Math.hypot(s.tx - s.sx, s.ty - s.sy) * 0.14) * ppu;
     const at = (q: number): [number, number] => [lerp(x0, x1, q), lerp(y0, y1, q) - arc * 4 * q * (1 - q)];
-    // the drops keep about the same gap whatever the throw, so a short one is a short string rather than a heap
+    // 不管喷多远，水珠之间的间隔都差不多，所以近处是一小串，而不是挤成一团
     const L = Math.hypot(x1 - x0, y1 - y0) + arc;
     const du = clamp(26 / L, 0.02, 0.09);
     const n = clamp(Math.round(L / 42), 3, 8);
@@ -1804,7 +1804,7 @@ export class GameView {
       if (q <= 0) break;
       const [x, y] = at(q);
       const [xb, yb] = at(Math.max(0, q - 0.02));
-      // the round end of the drop leads
+      // 圆圆的那头在前
       const rot = Math.atan2(y - yb, x - xb) - Math.PI / 2;
       B.putRot(an, 0, x, y, lerp(this.py(s.sy), y1, q) + 80, (1.6 + s.level * 0.12) * (1 - i * 0.07), rot, 1, 1, 1, 1 - i * 0.09);
     }
@@ -1813,7 +1813,7 @@ export class GameView {
     r.shadows.rect(r.atlas.dot, gx - 16, gy - 5, 32, 10, 0, 1, 1, 1, 0.3);
   }
 
-  /** A harpoon on its line: flying out, or wound back in once it has flown its length. */
+  /** 拴在线上的鱼叉：飞出去，或者飞完一段之后被绞回来。 */
   private drawHarpoon(h: Harpoon): void {
     const an = this.A.harpoon;
     if (!an) return;
@@ -1830,7 +1830,7 @@ export class GameView {
       const [bx, by] = this.harpoonAt(h, u - 0.03);
       rot = Math.hypot(x - bx, y - by) > 0.5 ? Math.atan2(y - by, x - bx) : h.rot;
     } else {
-      // wound in: back along its line, still pointing the way it flew
+      // 绞回来：沿着原来的线退回去，方向仍指着它飞来的方向
       const k = sat(h.reel / 0.42);
       x = lerp(h.ex, h.mx, k * k);
       y = lerp(h.ey, h.my, k * k);
@@ -1840,7 +1840,7 @@ export class GameView {
     this.lightAt(x, this.py(h.tower.y));
     const tint = this.tintFor(Math.max(this.llv, 0.3), 0.4);
     const sc = 0.72 + h.shot.level * 0.06;
-    // the line runs from the gun to the harpoon's tail: taut while it flies, slack as it comes back
+    // 线从炮口连到鱼叉的尾端：飞的时候绷直，回来的时候松下来
     const back = 1.25 * 0.88 * sc * ppu;
     const tx = x - Math.cos(rot) * back;
     const ty = y - Math.sin(rot) * back;
@@ -1863,7 +1863,7 @@ export class GameView {
     B.putRot(an, 0, x, y, key, sc, rot, tint[0], tint[1], tint[2], 1);
   }
 
-  /** The heron: on its perch, on the wing, or in the middle of its stab. */
+  /** 猎隼：在栖木上、在飞行中，或者正扑到一半。 */
   private drawBird(t: Tower): void {
     const r = this.r;
     const B = r.world;
@@ -1874,7 +1874,7 @@ export class GameView {
     let key: number;
     if (b.state === 'perch') {
       an = this.A.heron_perch;
-      // mostly still, now and then a shift of weight and a look about
+      // 大多时候不动，偶尔换个重心、张望一下
       const ph = (this.time + t.id * 1.3) % 3.6;
       fr = an ? (ph < 2.2 ? 0 : Math.min(an.n - 1, 1 + Math.floor((ph - 2.2) / 0.18))) : 0;
       key = this.py(t.y) + 0.3;
@@ -1894,7 +1894,7 @@ export class GameView {
     B.put(an, fr, b.x, b.y - b.alt, key, sc, b.flip, tint[0], tint[1], tint[2], 1, 0, 0, 0, 1, 1, CEL + this.lift);
   }
 
-  /** A sun mirror's ray: a thin warm line that runs hotter the longer it holds one foe. */
+  /** 聚光镜的光束：一条细细的暖线，照同一个敌人越久越烫。 */
   private drawRay(t: Tower, e: Enemy): void {
     const r = this.r;
     const B = r.world;
@@ -1913,7 +1913,7 @@ export class GameView {
     B.rect(r.atlas.white, x0, y0, len, 1.4 + 1 * heat, 2e5 + 1, 1, 0.96, 0.84, (0.7 + 0.25 * heat) * shim, 0.5, ang);
   }
 
-  /** A swarm of bees: bunched up on the wing, spread over the foes it is stinging, pouring back into the hive. */
+  /** 一群蜂：飞行时挤成一团，蜇敌人时铺在它们身上，回巢时又涌回去。 */
   private drawSwarm(s: Swarm): void {
     const an = this.A.bee;
     if (!an) return;
@@ -1934,12 +1934,12 @@ export class GameView {
     const spread = this.spread.get(s.id) ?? 0;
     const rad = lerp(0.36, s.r * 0.75, spread) * ppu * sat(home / 0.7 + 0.1);
     const alpha = s.home ? sat(home / 0.45) : 1;
-    // on the wing they all face the way the swarm is going; over their foes each goes its own way
+    // 飞行时它们都朝着蜂群前进的方向；到了敌人头顶，各走各的方向
     const goX = s.home ? t.x - s.x : foe ? foe.x - s.x : 0;
     const heading = spread < 0.5 && Math.abs(goX) > 0.3 ? (goX < 0 ? 1 : 0) : -1;
     this.lightAt(gx, gy);
     const tint = this.tintFor(Math.max(this.llv, 0.3), 0.5);
-    // drawn a good deal larger than life, or they would be specks
+    // 画得比实物大不少，不然就是些小点
     const n = 5 + s.level * 2;
     for (let i = 0; i < n; i++) {
       const ph = s.id * 1.37 + i * 2.39996;
@@ -2008,7 +2008,7 @@ export class GameView {
     const y = this.py(t.y);
     this.lightAt(x, y + 30);
     const tint = this.tintFor(Math.max(this.llv, 0.25));
-    // a tower under the noon blessing stands in full sun
+    // 受到天光加持的塔站在满日照里
     const blessed = this.world.mech.hasteOf(t) > 1;
     const tr = tint[0] * (blessed ? 1.14 : 1);
     const tg = tint[1] * (blessed ? 1.1 : 1);
@@ -2019,7 +2019,7 @@ export class GameView {
     const an = name(t.level);
     const m = this.marks(t);
     if (building) {
-      // the old tower stands until the first new storey comes down
+      // 新一层落下来之前，旧塔还站着
       if (v.fromLevel >= 0 && v.fromLevel !== t.level && p < 0.34) B.put(name(v.fromLevel), 0, x, y, y, 1, false, tr, tg, tb, 1);
       for (let i = 0; i < 4; i++) {
         const land = 0.2 + i * 0.16 + 0.14;
@@ -2030,14 +2030,14 @@ export class GameView {
         const sq = p > land && p < land + 0.07 ? 1 - 0.05 * Math.sin(((p - land) / 0.07) * Math.PI) : 1;
         B.put(an, 0, x, y - drop, y + 0.01 * i, 1, false, tr, tg, tb, sat(u * 3), 0, 0, 1 - (i + 1) / 4, 1 - i / 4, sq);
       }
-      // scaffolding goes up first and comes away last
+      // 脚手架先搭起来，最后才拆
       const sc = this.A.scaffold;
       const up = p < 0.14 ? easeOutBack(p / 0.14) : 1;
       const off = p > 0.88 ? (p - 0.88) / 0.12 : 0;
-      // the frame is cut to the tower it is raising: a little wider than its walls, with the hoist standing over it
+      // 架子的尺寸是照着它要盖的塔裁的：比塔身宽一点，吊臂就立在它头上
       const hs = clamp(((an.f[2] / an.ppm) * 1.1) / (sc.f[2] / sc.ppm), 0.44, 0.56);
       B.put(sc, 0, x, y + off * 30, y + 0.5, hs, false, tr, tg, tb, 1 - off, 0, 0, 0, 1, up);
-      // someone is hammering
+      // 有人在敲打
       const beat = (this.time * 5.5) % 1;
       const reachX = (sc.f[2] / sc.ppm) * hs * ppu * 0.3;
       B.putRot(this.A.mallet, 0, x + reachX, y - Math.min(m.height, 2.1) * ppu * 0.5 * sat(p * 1.4), y + 0.6, 0.5, -0.9 + (beat < 0.5 ? beat * 2.4 : (1 - beat) * 2.4), tr, tg, tb, 1 - off);
@@ -2046,7 +2046,7 @@ export class GameView {
     }
     const pop = 1 + 0.06 * v.pop * Math.sin(v.pop * Math.PI);
     S_shadowOval(r, x, y, 150);
-    // a long shadow of the building itself
+    // 建筑本身拖出的一条长影子
     r.shadows.putShadow(an, 0, x, y, pop, false, this.lx * 0.55, this.ly * 0.55, 0.85);
     B.put(an, 0, x, y, y, pop, false, tr, tg, tb, 1);
     const f = an.f;
@@ -2062,8 +2062,8 @@ export class GameView {
         let flip = t.aimX < t.x;
         let sy = 1;
         if (idle) {
-          // standing watch: arrow on the string, breathing, each looking down their own stretch of road,
-          // and now and then checking the quiver
+          // 站岗：箭搭在弦上，呼吸着，各看各的那段路，
+          // 偶尔再瞄一眼箭袋
           const it = v.since - lv.cd - 1.2;
           const ph = it + i * 2.7 + (t.id % 5) * 1.3;
           const fid = ph % (7.5 + i * 1.6);
@@ -2072,7 +2072,7 @@ export class GameView {
           if (it > 2.2 && m.archers.length > 1 && i === 1) flip = !flip;
           if (it > 2.2 && (ph % (9.5 + i * 2.1)) < 1.4) flip = !flip;
         } else {
-          // release and follow-through just after a shot, then draw again in time for the next
+          // 刚射完的那一下放箭并随惯性收势，赶在下一发之前重新拉弓
           const mine = i === v.shooter;
           const since = mine ? v.since : v.since + lv.cd;
           const cycle = lv.cd * 2;
@@ -2096,7 +2096,7 @@ export class GameView {
       B.put(can, best, gx, gy, y + 0.1, 1, false, tr, tg, tb, 1, v.recoil > 0.8 ? 0.35 : 0, 0, 0, 1, 1 - 0.06 * v.recoil);
       if (m.front) B.put(an, 0, x, y, y + 0.2, pop, false, tr, tg, tb, 1, 0, 0, frontFrac, 1);
     } else if (t.kind === 'harpoon' && m.gun && r.atlas.has('fx.hgun_' + (t.level + 1))) {
-      // the harpoon gun turns on its pivot like the cannons, and kicks back a little when it lets fly
+      // 鱼叉炮像那些炮台一样绕着支点转，放出鱼叉时还会往后一顶
       const gun = r.atlas.get('fx.hgun_' + (t.level + 1));
       const best = turnFrame(CANNON_ANGLES[0], v.angle);
       const rc = v.recoil * v.recoil * 0.1 * ppu;
@@ -2108,7 +2108,7 @@ export class GameView {
       const fa = this.A.flame;
       B.put(fa, Math.floor(this.time / fa.dur + t.id * 3), x + m.flame[0] * ppu, y + m.flame[1] * ppu + 4, y + 0.3, HEARTH_FLAME[t.level] ?? 0.45, false, 1, 1, 1, 1, 0, 0.12);
     } else if (t.kind === 'storm' && m.crystal) {
-      // the crystal brightens as the charge builds, and snaps to white on the strike
+      // 充能越足水晶越亮，出击的一瞬闪成白色
       const lv = this.world.towerLevel(t);
       const charge = sat(1 - t.cdT / lv.cd);
       const a = 0.1 + 0.16 * charge + 0.5 * v.glow;
@@ -2139,7 +2139,7 @@ export class GameView {
     const y = this.py(e.y);
     const sprite = v.sprite;
     const scale = v.scale;
-    // they step out of the dark at the far end of the road, and stay solid all the way to the gate
+    // 它们在路尽头从黑暗里走出来，一直走到闸口都还是实的
     const alpha = sat((e.d + 0.6) / 1.5) * (e.split ? sat(e.age * 4) : 1);
     if (alpha <= 0.01) return;
     this.lightAt(x, y);
@@ -2153,13 +2153,13 @@ export class GameView {
       tb *= 1.2;
     }
     if (e.mad) {
-      // in a temper: flushed, and it shows
+      // 正在发火气：脸涨得通红，看得出来
       tr *= 1.2;
       tg *= 0.8;
       tb *= 0.78;
     }
     if (e.meltT > 0) {
-      // armour gone soft: it has a warm cast to it while it lasts
+      // 铠甲烧软了：这段时间它身上带着暖色
       tr *= 1.07;
       tg *= 0.97;
       tb *= 0.9;
@@ -2170,7 +2170,7 @@ export class GameView {
     const atk = sprite + '.attack';
     const fighting = (!!e.blocker && e.engaged) || e.atWall;
     if (e.pose) {
-      // one of its drawn moments; without a drawing of its own, a moment other than a stagger borrows the attack
+      // 它画出来的定格姿势；自己没有对应画时，除了踉跄以外的姿势都借用攻击图
       const kind = POSE_DRAWING[e.pose];
       const name = sprite + '.' + kind;
       const t = POSE_TIME[e.pose] - e.poseT;
@@ -2193,25 +2193,25 @@ export class GameView {
       }
     }
     if (!an && fighting) {
-      // between blows: squared up to whoever is in the way
+      // 两下之间：摆好架势对着挡路的人
       const ready = sprite + '.ready';
       if (r.atlas.has(ready)) {
         an = r.atlas.get(ready);
         fr = Math.floor((v.t + e.ph * 3) / READY_BEAT) % an.n;
       } else if (r.atlas.has(atk)) an = r.atlas.get(atk);
     }
-    // a flyer pinned low by a harpoon still flies, just near the ground
+    // 被鱼叉按低的飞行单位照样飞，只是贴着地面
     const flyer = !!e.def.flying && r.atlas.has(sprite + '.fly_side');
     if (!an) {
       const base = sprite + (flyer ? '.fly' : '.walk');
       const turned = base + (v.dir === 1 ? '_front' : '_back');
-      // a view that has not been drawn yet falls back to the side view
+      // 还没画出来的角度就用侧面图
       const dir = v.dir !== 0 && r.atlas.has(turned) ? v.dir : 0;
       an = r.atlas.get(dir === 0 ? base + '_side' : turned);
       fr = e.def.hop && sprite === e.def.sprite ? Math.floor(hopPhase(e) * an.n) % an.n : Math.floor(v.cyc * an.n) % an.n;
       if (dir !== 0) flip = false;
       if (e.def.boss && (fr === 0 || fr === 4) && fr !== v.lastStep) {
-        // every footfall of the big one is heard, and kicks up dust
+        // 大个每一步都听得见，还会踢起尘土
         this.hooks.sfx('boss_step', x);
         this.spawnFx('puff', x + (fr === 0 ? 50 : -50), y, 0.5, y - 1);
       }
@@ -2225,14 +2225,14 @@ export class GameView {
       const rw = e.def.radius * ppu * 1.5;
       r.shadows.rect(r.atlas.dot, x - rw, y - rw * 0.32, rw * 2, rw * 0.64, 0, 1, 1, 1, 0.8 * alpha);
     }
-    // the big ones are hit by everything at once, so their flash is kept to a warm blink
+    // 大个被各种东西同时打中，所以它们的闪只留成一下暖色的眨眼
     B.put(an, fr, x, y - alt, key, scale, flip, tr, tg, tb, alpha, v.flash * (e.def.boss ? 0.4 : 0.6), 0, 0, 1, 1, CEL + this.lift);
     if (e.hp < e.maxHp && alpha > 0.5) {
       const bw = e.def.boss ? 170 : clamp(e.def.radius * ppu * 1.5, 40, 96);
       this.healthBar(x, y - alt - e.def.height * ppu, bw, sat(e.hp / e.maxHp), !!e.def.boss);
     }
     if (e.markT > 0 && this.A.star && alpha > 0.5) {
-      // marked by the orrery: a small star rides above it, over its health bar, until the mark wears off
+      // 被标记塔标上：一颗小星停在它头顶、血条之上，标记消失前都在
       const top = y - alt - e.def.height * ppu - (e.hp < e.maxHp ? (e.def.boss ? 40 : 32) : 14);
       const tw = 1 + 0.07 * Math.sin(this.time * 5 + e.id);
       B.putRot(this.A.star, 0, x, top - 12 - 3 * Math.sin(this.time * 2.4 + e.id), 1e6 + 3, 0.6 * tw, 0.14 * Math.sin(this.time * 1.7 + e.id), 1, 1, 1, sat(e.markT * 2.5));
@@ -2279,13 +2279,13 @@ export class GameView {
       fr = 0;
       const drawn = s.kind + '.idle';
       if (v.idle > 0.6 && r.atlas.has(drawn)) {
-        // off duty for a moment: the drawn idle, played slowly, each fighter on a beat of their own
+        // 暂时没事干：放慢的待机画，每个人各踩各的拍子
         an = r.atlas.get(drawn);
         const ph = v.idle + v.ph * 9;
         fr = Math.floor(ph / (an.dur * 1.8)) % an.n;
         if (v.idle > 4 && (ph % (9.5 + (s.id % 3) * 1.7)) < 1.4) flip = !flip;
       } else if (v.idle > 0.6) {
-        // off duty for a moment: a slow shift of weight, a breath, a look back up the road
+        // 暂时没事干：慢慢换个重心，喘口气，再回头看看路那头
         const ph = v.idle + v.ph * 9;
         fr = idleFrame(IDLE[s.kind], ph);
         const ht = held(ph);
@@ -2302,12 +2302,12 @@ export class GameView {
     if (s.hp < s.maxHp) this.healthBar(x, y - def.height * ppu, 54, sat(s.hp / s.maxHp), false);
   }
 
-  /** Where the tap landed, in ground metres. */
+  /** 点按落在哪里，换算成地面米。 */
   ground(mapX: number, mapY: number): { x: number; y: number } {
     return { x: mapX / this.ppu, y: mapY / (this.ppu * this.kk) };
   }
 
-  /** The pad (or -1) under a point in map pixels. Towers are tall, so their bodies count too. */
+  /** 地图像素上的某一点下面是哪个塔基（没有就是 -1）。塔很高，所以塔身也算。 */
   padAt(mapX: number, mapY: number): number {
     let best = -1;
     let bd = Infinity;
@@ -2334,7 +2334,7 @@ export class GameView {
   readonly lanePx = LANE_PX;
 }
 
-/** Which drawing of a turntable gun points nearest `angle` (radians, clockwise on screen from "right"). */
+/** 转台炮的哪一张图最接近 `angle`（弧度，屏幕上从「右」起顺时针）。 */
 function turnFrame(table: number[], angle: number): number {
   let deg = (angle * 180) / Math.PI;
   deg = ((deg % 360) + 360) % 360;

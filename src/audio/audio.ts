@@ -13,7 +13,7 @@ const SFX = sounds.sfx as unknown as Record<string, SfxDef>;
 const MUSIC = sounds.music as unknown as Record<string, LoopDef>;
 const BASE = import.meta.env.BASE_URL + 'assets/audio/';
 
-/** Equal-power fade curves, shared by every crossfade. */
+/** 等功率淡入淡出曲线，所有交叉淡变共用。 */
 const FADE_IN = new Float32Array(33);
 const FADE_OUT = new Float32Array(33);
 for (let i = 0; i <= 32; i++) {
@@ -22,8 +22,8 @@ for (let i = 0; i <= 32; i++) {
 }
 
 /**
- * A piece of sound that plays for ever. Rather than trust a compressed file to loop without a click, each pass
- * is faded into the next, so any recording loops cleanly in every browser.
+ * 一段循环播放的声音。与其相信压缩文件能无缝循环，不如把每次播放都淡进淡出，
+ * 这样任何录音在所有浏览器里都能干净地接上。
  */
 class Loop {
   readonly out: GainNode;
@@ -86,7 +86,7 @@ class Loop {
   }
 }
 
-/** Everything you hear: one-shot effects with variations, and music that crossfades between places. */
+/** 你听见的一切：带变化的一次性音效，以及在场景之间交叉淡变的音乐。 */
 export class AudioEngine {
   private ctx: AudioContext | null = null;
   private sfxBus!: GainNode;
@@ -102,7 +102,7 @@ export class AudioEngine {
   private curMusic: { name: string; loop: Loop } | null = null;
   private duckUntil = 0;
 
-  /** Call from a real tap or key press: browsers will not make a sound before one. */
+  /** 从真正的点按或按键里调用：浏览器在此之前不会发声。 */
   unlock(): void {
     if (!this.ctx) {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -116,7 +116,7 @@ export class AudioEngine {
       master.attack.value = 0.004;
       master.release.value = 0.2;
       master.connect(ctx.destination);
-      // every sound is placed by loudness in sounds.json (tools/audio.py mix); this is the one overall volume
+      // 每个声音的响度都记在 sounds.json 里（tools/audio.py 混音）；这里是总音量
       const mix = ctx.createGain();
       mix.gain.value = 1.6;
       mix.connect(master);
@@ -176,7 +176,7 @@ export class AudioEngine {
     for (let k = 0; k < 6; k++) next();
   }
 
-  /** One-shot effect. `pan` runs from -1 (left edge of the screen) to 1. */
+  /** 一次性音效。`pan` 从 -1（屏幕左缘）到 1。 */
   sfx(name: string, pan = 0, gain = 1): void {
     const ctx = this.ctx;
     const d = SFX[name];
@@ -192,7 +192,7 @@ export class AudioEngine {
     this.lastPick.set(name, pick);
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    // short sounds get a little pitch scatter so a volley never sounds like one sample repeated
+    // 短音效加一点音高抖动，连射时才不会像同一个采样在反复播
     if (d.gap < 0.5) src.playbackRate.value = 0.93 + Math.random() * 0.14;
     const g = ctx.createGain();
     g.gain.value = d.gain * gain;
@@ -211,7 +211,7 @@ export class AudioEngine {
     if (d.gap >= 2) this.duck(buf.duration);
   }
 
-  /** Pull the music down for a moment so a fanfare can be heard. */
+  /** 暂时把音乐压下去，好让号角声听得清。 */
   duck(seconds: number): void {
     const ctx = this.ctx;
     if (!ctx || !this.curMusic) return;
@@ -238,7 +238,7 @@ export class AudioEngine {
       const loop = new Loop(ctx, buf, this.musicBus, 3.0, MUSIC[name].gain);
       loop.start(1.2);
       this.curMusic = { name, loop };
-      // keep only the piece that is playing in memory
+      // 内存里只留正在放的那一首
       for (const k of [...this.buffers.keys()]) {
         if (k.startsWith('music/') && k !== `music/${name}.mp3`) {
           this.buffers.delete(k);
