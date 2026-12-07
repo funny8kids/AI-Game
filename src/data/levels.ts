@@ -8,13 +8,13 @@ const w = (next: number, ...groups: WaveGroup[]): WaveDef => ({ groups, next });
 export const LEVELS: LevelDef[] = [
   // ------------------------------------------------------------------------------------------------ 1
   {
-    id: 'emberfall', index: 0, name: '锈喉隘口', tagline: '废弃矿道，锈蚀要塞，山脊上最后一座信标。',
+    id: 'rustthroat', index: 0, name: '锈喉隘口', tagline: '废弃矿道，锈蚀要塞，山脊上最后一座信标。',
     startGold: 250, hp: 1, power: 'watchfires',
     theme: {
       ambient: [0.6, 0.62, 0.9], warm: [1.0, 0.74, 0.44], lightGain: 1.0, shadowDir: [-0.8, 0.4], shadowLen: 1.0,
       shadowColor: [0.05, 0.04, 0.17], shadowAlpha: 0.64, grade: { lift: [0.0, 0.0, 0.012], gain: [1.0, 1.0, 1.0], sat: 1.04 },
       bg: { wb: [1, 1, 1], lo: [1, 1, 1], hi: [1, 1, 1], sat: 1 }, cel: { own: 0.6, ink: 0.5 },
-      backdrop: [0.08, 0.07, 0.18], weather: 'embers', music: 'emberfall',
+      backdrop: [0.08, 0.07, 0.18], weather: 'embers', music: 'rustthroat',
     },
     waves: [
       w(12, g('snuffer', 6, 1.7)),
@@ -31,13 +31,13 @@ export const LEVELS: LevelDef[] = [
   },
   // ------------------------------------------------------------------------------------------------ 2
   {
-    id: 'marigold', index: 1, name: '枯穗平原', tagline: '辐射尘下的枯田。两条路通向储粮闸门。',
+    id: 'searspike', index: 1, name: '枯穗平原', tagline: '辐射尘下的枯田。两条路通向储粮闸门。',
     startGold: 300, hp: 0.76, ramp: 1.0, layoutHp: { wide: 0.93, tall: 0.95 }, power: 'bale',
     theme: {
       ambient: [1.0, 0.88, 0.78], warm: [1.0, 0.82, 0.55], lightGain: 0.4, shadowDir: [-0.8, 0.36], shadowLen: 1.15,
       shadowColor: [0.3, 0.1, 0.16], shadowAlpha: 0.5, grade: { lift: [0.01, 0.0, 0.0], gain: [1.0, 1.0, 1.0], sat: 1.03 },
       bg: { wb: [0.94, 1.03, 1.08], lo: [0.98, 1, 1.14], hi: [0.9, 0.97, 1.4], sat: 0.96 }, cel: { own: 0.65, ink: 0.5 },
-      backdrop: [0.25, 0.1, 0.08], weather: 'leaves', music: 'marigold',
+      backdrop: [0.25, 0.1, 0.08], weather: 'leaves', music: 'searspike',
     },
     waves: [
       w(12, g('strawjack', 6, 1.4, 0, 0), g('strawjack', 5, 1.5, 3, 1)),
@@ -56,13 +56,13 @@ export const LEVELS: LevelDef[] = [
   },
   // ------------------------------------------------------------------------------------------------ 3
   {
-    id: 'mosswater', index: 2, name: '毒沼栈道', tagline: '栈道绕着毒潭分岔，路牌上的信号灯决定走哪边。',
+    id: 'venomfen', index: 2, name: '毒沼栈道', tagline: '栈道绕着毒潭分岔，路牌上的信号灯决定走哪边。',
     startGold: 320, hp: 0.38, ramp: 1.5, layoutHp: { wide: 1.12, tall: 0.9 }, power: 'fork',
     theme: {
       ambient: [0.7, 0.84, 0.86], warm: [1.0, 0.8, 0.48], lightGain: 0.8, shadowDir: [-0.7, 0.42], shadowLen: 0.95,
       shadowColor: [0.03, 0.1, 0.14], shadowAlpha: 0.56, grade: { lift: [0.0, 0.006, 0.01], gain: [1.0, 1.0, 1.0], sat: 1.04 },
       bg: { wb: [0.98, 1, 1.02], lo: [1, 1, 1], hi: [0.88, 0.95, 1.15], sat: 1 }, cel: { own: 0.6, ink: 0.5 },
-      backdrop: [0.05, 0.12, 0.14], weather: 'fireflies', music: 'mosswater',
+      backdrop: [0.05, 0.12, 0.14], weather: 'fireflies', music: 'venomfen',
     },
     waves: [
       w(12, g('droplet', 10, 1.0)),
@@ -81,13 +81,13 @@ export const LEVELS: LevelDef[] = [
   },
   // ------------------------------------------------------------------------------------------------ 4
   {
-    id: 'frostspire', index: 3, name: '霜脊雪峰', tagline: '长路绕远，短路直达。两头都要守。',
+    id: 'frostcrag', index: 3, name: '霜脊雪峰', tagline: '长路绕远，短路直达。两头都要守。',
     startGold: 340, hp: 0.29, ramp: 1.5, layoutHp: { wide: 0.87, tall: 1.22 }, power: 'icewall',
     theme: {
       ambient: [0.84, 0.88, 1.0], warm: [1.0, 0.82, 0.58], lightGain: 0.5, shadowDir: [-0.8, 0.38], shadowLen: 1.05,
       shadowColor: [0.2, 0.26, 0.6], shadowAlpha: 0.5, grade: { lift: [0.0, 0.0, 0.01], gain: [1.0, 1.0, 1.0], sat: 1.03 },
       bg: { wb: [1, 1, 1], lo: [1, 1, 1], hi: [1, 1, 1], sat: 1 }, cel: { own: 0.6, ink: 0.7 },
-      backdrop: [0.3, 0.32, 0.5], weather: 'snow', music: 'frostspire',
+      backdrop: [0.3, 0.32, 0.5], weather: 'snow', music: 'frostcrag',
     },
     waves: [
       w(12, g('frostling', 8, 1.2, 0, 0), g('rimestoat', 6, 0.6, 5, 1)),
@@ -108,13 +108,13 @@ export const LEVELS: LevelDef[] = [
   },
   // ------------------------------------------------------------------------------------------------ 5
   {
-    id: 'saltwind', index: 4, name: '锈港船坞', tagline: '海墙外一艘黑帆船，沙滩上一条长艇。驳船归你调遣。',
+    id: 'rustport', index: 4, name: '锈港船坞', tagline: '海墙外一艘黑帆船，沙滩上一条长艇。驳船归你调遣。',
     startGold: 360, hp: 0.37, ramp: 1.5, layoutHp: { wide: 1.08, tall: 0.9 }, power: 'ferry',
     theme: {
       ambient: [1.0, 0.86, 0.84], warm: [1.0, 0.8, 0.52], lightGain: 0.42, shadowDir: [-0.8, 0.36], shadowLen: 1.15,
       shadowColor: [0.24, 0.12, 0.32], shadowAlpha: 0.5, grade: { lift: [0.008, 0.0, 0.004], gain: [1.0, 1.0, 1.0], sat: 1.03 },
       bg: { wb: [0.98, 1.02, 1.02], lo: [1, 0.98, 1.1], hi: [0.9, 0.96, 1.25], sat: 0.97 }, cel: { own: 0.65, ink: 0.5 },
-      backdrop: [0.2, 0.1, 0.16], weather: 'petals', music: 'saltwind',
+      backdrop: [0.2, 0.1, 0.16], weather: 'petals', music: 'rustport',
     },
     waves: [
       w(12, g('bilgegob', 8, 1.2, 0, 0)),
@@ -135,13 +135,13 @@ export const LEVELS: LevelDef[] = [
   },
   // ------------------------------------------------------------------------------------------------ 6
   {
-    id: 'dunehold', index: 5, name: '沙暴要塞', tagline: '一条长路自相交。守住路口，等于守两遍。',
+    id: 'sandkeep', index: 5, name: '沙暴要塞', tagline: '一条长路自相交。守住路口，等于守两遍。',
     startGold: 380, hp: 0.54, ramp: 2.2, layoutHp: { wide: 0.83, tall: 0.88 }, power: 'sun',
     theme: {
       ambient: [1.0, 0.94, 0.82], warm: [1.0, 0.86, 0.58], lightGain: 0.25, shadowDir: [-0.75, 0.4], shadowLen: 1.2,
       shadowColor: [0.36, 0.16, 0.22], shadowAlpha: 0.5, grade: { lift: [0.008, 0.002, 0.0], gain: [1.0, 1.0, 1.0], sat: 1.03 },
       bg: { wb: [0.96, 1.03, 1.08], lo: [1, 1, 1.12], hi: [0.9, 0.96, 1.4], sat: 0.96 }, cel: { own: 0.65, ink: 0.5 },
-      backdrop: [0.3, 0.16, 0.08], weather: 'sand', music: 'dunehold',
+      backdrop: [0.3, 0.16, 0.08], weather: 'sand', music: 'sandkeep',
     },
     waves: [
       w(12, g('dustcap', 8, 1.2)),
@@ -163,13 +163,13 @@ export const LEVELS: LevelDef[] = [
   },
   // ------------------------------------------------------------------------------------------------ 7
   {
-    id: 'kilnrock', index: 6, name: '熔炉废墟', tagline: '旧熔炉仍在路下喘息。离铁栅远点。',
+    id: 'forgeash', index: 6, name: '熔炉废墟', tagline: '旧熔炉仍在路下喘息。离铁栅远点。',
     startGold: 400, hp: 0.43, ramp: 1.0, layoutHp: { wide: 0.92, tall: 0.93 }, latePay: 0.6, power: 'vents',
     theme: {
       ambient: [0.78, 0.64, 0.68], warm: [1.0, 0.68, 0.38], lightGain: 0.9, shadowDir: [-0.7, 0.42], shadowLen: 0.95,
       shadowColor: [0.1, 0.03, 0.07], shadowAlpha: 0.6, grade: { lift: [0.01, 0.0, 0.0], gain: [1.0, 1.0, 1.0], sat: 1.04 },
       bg: { wb: [1, 1, 1], lo: [1, 1, 1], hi: [1, 1, 1], sat: 1 }, cel: { own: 0.7, ink: 0.4 },
-      backdrop: [0.14, 0.05, 0.08], weather: 'embers', music: 'kilnrock',
+      backdrop: [0.14, 0.05, 0.08], weather: 'embers', music: 'forgeash',
     },
     waves: [
       w(12, g('sootling', 8, 1.2, 0, 0), g('sootling', 4, 1.4, 4, 1)),
@@ -191,13 +191,13 @@ export const LEVELS: LevelDef[] = [
   },
   // ------------------------------------------------------------------------------------------------ 8
   {
-    id: 'starfall', index: 7, name: '观星残塔', tagline: '三段阶梯通向黑暗。一面透镜，一座信标，最后一夜。',
+    id: 'stargaze', index: 7, name: '观星残塔', tagline: '三段阶梯通向黑暗。一面透镜，一座信标，最后一夜。',
     startGold: 440, hp: 0.39, ramp: 1.0, layoutHp: { wide: 1.08, tall: 0.85 }, latePay: 0.8, power: 'lens',
     theme: {
       ambient: [0.64, 0.72, 0.94], warm: [1.0, 0.8, 0.55], lightGain: 0.95, shadowDir: [-0.7, 0.42], shadowLen: 1.0,
       shadowColor: [0.05, 0.06, 0.2], shadowAlpha: 0.6, grade: { lift: [0.0, 0.004, 0.012], gain: [1.0, 1.0, 1.0], sat: 1.05 },
       bg: { wb: [1, 1, 1], lo: [1, 1, 1], hi: [1, 1, 1], sat: 1 }, cel: { own: 0.6, ink: 0.5 },
-      backdrop: [0.07, 0.08, 0.2], weather: 'stars', music: 'starfall',
+      backdrop: [0.07, 0.08, 0.2], weather: 'stars', music: 'stargaze',
     },
     waves: [
       w(12, g('shadeling', 6, 1.2, 0, 0), g('shadeling', 6, 1.2, 2, 2)),

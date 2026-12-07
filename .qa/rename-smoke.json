@@ -1,0 +1,72 @@
+{
+  "url": "http://127.0.0.1:4181/",
+  "results": [
+    {
+      "case": "锈喉隘口",
+      "canvas": true,
+      "w": 1600,
+      "h": 900,
+      "hud": true,
+      "shot": ".qa/shots/0.png"
+    },
+    {
+      "case": "枯穗平原",
+      "canvas": true,
+      "w": 1600,
+      "h": 900,
+      "hud": true,
+      "shot": ".qa/shots/1.png"
+    },
+    {
+      "case": "毒沼栈道",
+      "canvas": true,
+      "w": 1600,
+      "h": 900,
+      "hud": true,
+      "shot": ".qa/shots/2.png"
+    },
+    {
+      "case": "霜脊雪峰",
+      "canvas": true,
+      "w": 1600,
+      "h": 900,
+      "hud": true,
+      "shot": ".qa/shots/3.png"
+    },
+    {
+      "case": "锈港船坞",
+      "canvas": true,
+      "w": 1600,
+      "h": 900,
+      "hud": true,
+      "shot": ".qa/shots/4.png"
+    },
+    {
+      "case": "沙暴要塞",
+      "canvas": true,
+      "w": 1600,
+      "h": 900,
+      "hud": true,
+      "shot": ".qa/shots/5.png"
+    },
+    {
+      "case": "熔炉废墟",
+      "canvas": true,
+      "w": 1600,
+      "h": 900,
+      "hud": true,
+      "shot": ".qa/shots/6.png"
+    },
+    {
+      "case": "观星残塔",
+      "canvas": true,
+      "w": 1600,
+      "h": 900,
+      "hud": true,
+      "shot": ".qa/shots/7.png"
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "status": "pass"
+}

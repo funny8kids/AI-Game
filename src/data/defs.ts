@@ -58,7 +58,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
   beehive: {
     kind: 'beehive',
     name: '蜂群机巢',
-    home: 'marigold',
+    home: 'searspike',
     blurb: '一群愤怒的无人机追着一个敌人蜇，把挤在它周围的也一起蜇，然后转向下一个。护甲能挡掉大部分蜇伤。',
     damage: 'physical',
     hitsAir: true,
@@ -71,7 +71,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
   heron: {
     kind: 'heron',
     name: '猎隼台',
-    home: 'mosswater',
+    home: 'venomfen',
     blurb: '一架猎隼无人机扑出去，只钉一个敌人，优先修理工。半空中被击中的跳跃者吃满伤害。慢，但每一击都致命。',
     damage: 'physical',
     hitsAir: true,
@@ -84,7 +84,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
   hearth: {
     kind: 'hearth',
     name: '热熔炉',
-    home: 'frostspire',
+    home: 'frostcrag',
     kindWord: '软化护甲',
     blurb: '热浪从炉口涌出，软化一切路过敌人的护甲，顺带灼伤。建在冰闸旁边，还能把冰闸化开。',
     damage: 'magic',
@@ -98,7 +98,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
   harpoon: {
     kind: 'harpoon',
     name: '磁轨鱼叉炮',
-    home: 'saltwind',
+    home: 'rustport',
     blurb: '射出一支重型鱼叉，贯穿整列敌人，一路击裂外壳，还能把飞行单位拽到你的机兵面前。装填很慢。',
     damage: 'physical',
     hitsAir: true,
@@ -111,7 +111,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
   mirror: {
     kind: 'mirror',
     name: '聚光镜塔',
-    home: 'dunehold',
+    home: 'sandkeep',
     blurb: '把一束细日光折到一个敌人身上。烧穿任何护甲，而且照得越久越烫。成群的敌人会让它应接不暇。',
     damage: 'true',
     hitsAir: true,
@@ -124,7 +124,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
   quench: {
     kind: 'quench',
     name: '急冷塔',
-    home: 'kilnrock',
+    home: 'forgeash',
     blurb: '喷出冷媒，减速敌人并冻裂护甲；熔渣冷脆，裂得更深。打不到空中目标。',
     damage: 'physical',
     hitsAir: false,
@@ -137,7 +137,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
   orrery: {
     kind: 'orrery',
     name: '轨道标记塔',
-    home: 'starfall',
+    home: 'stargaze',
     kindWord: '标记敌人',
     blurb: '扫描轨道，标记离信标最近的敌人。被标记的敌人受到更多伤害，且无法修复。它本身不造成伤害。',
     damage: 'true',

@@ -14,7 +14,7 @@ export type EnemyKind =
 export type SoldierKind = 'wickguard' | 'lamplighter';
 export type DamageKind = 'physical' | 'magic' | 'true';
 export type SpellKind = 'ember' | 'watch';
-export type LevelId = 'emberfall' | 'marigold' | 'mosswater' | 'frostspire' | 'saltwind' | 'dunehold' | 'kilnrock' | 'starfall';
+export type LevelId = 'rustthroat' | 'searspike' | 'venomfen' | 'frostcrag' | 'rustport' | 'sandkeep' | 'forgeash' | 'stargaze';
 /** 每一关都有自己专属的机制，用第三个按钮（E）发动。 */
 export type PowerKind = 'watchfires' | 'bale' | 'fork' | 'icewall' | 'ferry' | 'sun' | 'vents' | 'lens';
 export type Variant = 'wide' | 'tall';
