@@ -1,0 +1,564 @@
+{
+ "status": "pass",
+ "count": 79,
+ "worstPeak": 0.8806,
+ "shortestSfx": 0.33958333333333335,
+ "shortestMusic": 14.445708333333334,
+ "problems": [],
+ "errors": [],
+ "files": [
+  {
+   "file": "/assets/audio/music/boss.mp3",
+   "duration": 14.445708333333334,
+   "peak": 0.359,
+   "nonzero": 669693,
+   "total": 693394
+  },
+  {
+   "file": "/assets/audio/music/forgeash.mp3",
+   "duration": 22.3608125,
+   "peak": 0.3624,
+   "nonzero": 1048991,
+   "total": 1073319
+  },
+  {
+   "file": "/assets/audio/music/frostcrag.mp3",
+   "duration": 23.04,
+   "peak": 0.3523,
+   "nonzero": 1081801,
+   "total": 1105920
+  },
+  {
+   "file": "/assets/audio/music/menu.mp3",
+   "duration": 23.405708333333333,
+   "peak": 0.4173,
+   "nonzero": 1099146,
+   "total": 1123474
+  },
+  {
+   "file": "/assets/audio/music/rustport.mp3",
+   "duration": 26.253041666666668,
+   "peak": 0.3583,
+   "nonzero": 1236864,
+   "total": 1260146
+  },
+  {
+   "file": "/assets/audio/music/rustthroat.mp3",
+   "duration": 28.238354166666667,
+   "peak": 0.4667,
+   "nonzero": 1331113,
+   "total": 1355441
+  },
+  {
+   "file": "/assets/audio/music/sandkeep.mp3",
+   "duration": 24.528979166666666,
+   "peak": 0.3318,
+   "nonzero": 1153899,
+   "total": 1177391
+  },
+  {
+   "file": "/assets/audio/music/searspike.mp3",
+   "duration": 25.364895833333332,
+   "peak": 0.3475,
+   "nonzero": 1194232,
+   "total": 1217515
+  },
+  {
+   "file": "/assets/audio/music/stargaze.mp3",
+   "duration": 29.3355,
+   "peak": 0.3285,
+   "nonzero": 1384403,
+   "total": 1408104
+  },
+  {
+   "file": "/assets/audio/music/venomfen.mp3",
+   "duration": 30.537125,
+   "peak": 0.319,
+   "nonzero": 1442500,
+   "total": 1465782
+  },
+  {
+   "file": "/assets/audio/sfx/arrow_hit_1.mp3",
+   "duration": 0.5485625,
+   "peak": 0.7464,
+   "nonzero": 26036,
+   "total": 26331
+  },
+  {
+   "file": "/assets/audio/sfx/arrow_hit_2.mp3",
+   "duration": 0.5485625,
+   "peak": 0.7018,
+   "nonzero": 26036,
+   "total": 26331
+  },
+  {
+   "file": "/assets/audio/sfx/bale_1.mp3",
+   "duration": 2.429375,
+   "peak": 0.7298,
+   "nonzero": 116610,
+   "total": 116610
+  },
+  {
+   "file": "/assets/audio/sfx/bellows_1.mp3",
+   "duration": 1.6457083333333333,
+   "peak": 0.7186,
+   "nonzero": 78994,
+   "total": 78994
+  },
+  {
+   "file": "/assets/audio/sfx/boom_1.mp3",
+   "duration": 1.3322291666666666,
+   "peak": 0.787,
+   "nonzero": 63947,
+   "total": 63947
+  },
+  {
+   "file": "/assets/audio/sfx/boom_2.mp3",
+   "duration": 1.3322291666666666,
+   "peak": 0.8194,
+   "nonzero": 63947,
+   "total": 63947
+  },
+  {
+   "file": "/assets/audio/sfx/boss_die_1.mp3",
+   "duration": 2.638354166666667,
+   "peak": 0.7095,
+   "nonzero": 126641,
+   "total": 126641
+  },
+  {
+   "file": "/assets/audio/sfx/boss_roar_1.mp3",
+   "duration": 2.2465208333333333,
+   "peak": 0.7995,
+   "nonzero": 107833,
+   "total": 107833
+  },
+  {
+   "file": "/assets/audio/sfx/boss_step_1.mp3",
+   "duration": 0.8359166666666666,
+   "peak": 0.7053,
+   "nonzero": 40124,
+   "total": 40124
+  },
+  {
+   "file": "/assets/audio/sfx/boss_step_2.mp3",
+   "duration": 0.8359166666666666,
+   "peak": 0.8132,
+   "nonzero": 40124,
+   "total": 40124
+  },
+  {
+   "file": "/assets/audio/sfx/bow_1.mp3",
+   "duration": 0.6269375,
+   "peak": 0.7481,
+   "nonzero": 30093,
+   "total": 30093
+  },
+  {
+   "file": "/assets/audio/sfx/bow_2.mp3",
+   "duration": 0.6269375,
+   "peak": 0.8087,
+   "nonzero": 30093,
+   "total": 30093
+  },
+  {
+   "file": "/assets/audio/sfx/bow_3.mp3",
+   "duration": 0.6269375,
+   "peak": 0.6799,
+   "nonzero": 30093,
+   "total": 30093
+  },
+  {
+   "file": "/assets/audio/sfx/brazier_1.mp3",
+   "duration": 1.3322291666666666,
+   "peak": 0.7523,
+   "nonzero": 63947,
+   "total": 63947
+  },
+  {
+   "file": "/assets/audio/sfx/build_done_1.mp3",
+   "duration": 1.0448958333333334,
+   "peak": 0.7256,
+   "nonzero": 50155,
+   "total": 50155
+  },
+  {
+   "file": "/assets/audio/sfx/build_start_1.mp3",
+   "duration": 1.22775,
+   "peak": 0.7729,
+   "nonzero": 58932,
+   "total": 58932
+  },
+  {
+   "file": "/assets/audio/sfx/cannon_1.mp3",
+   "duration": 1.4367291666666666,
+   "peak": 0.8387,
+   "nonzero": 68963,
+   "total": 68963
+  },
+  {
+   "file": "/assets/audio/sfx/cannon_2.mp3",
+   "duration": 1.4367291666666666,
+   "peak": 0.6463,
+   "nonzero": 68963,
+   "total": 68963
+  },
+  {
+   "file": "/assets/audio/sfx/click_1.mp3",
+   "duration": 0.33958333333333335,
+   "peak": 0.7123,
+   "nonzero": 16300,
+   "total": 16300
+  },
+  {
+   "file": "/assets/audio/sfx/coin_1.mp3",
+   "duration": 0.4440625,
+   "peak": 0.8111,
+   "nonzero": 21315,
+   "total": 21315
+  },
+  {
+   "file": "/assets/audio/sfx/coin_2.mp3",
+   "duration": 0.4440625,
+   "peak": 0.8806,
+   "nonzero": 21315,
+   "total": 21315
+  },
+  {
+   "file": "/assets/audio/sfx/coin_3.mp3",
+   "duration": 0.4440625,
+   "peak": 0.7712,
+   "nonzero": 21315,
+   "total": 21315
+  },
+  {
+   "file": "/assets/audio/sfx/defeat_1.mp3",
+   "duration": 4.5452916666666665,
+   "peak": 0.7161,
+   "nonzero": 218174,
+   "total": 218174
+  },
+  {
+   "file": "/assets/audio/sfx/deny_1.mp3",
+   "duration": 0.4440625,
+   "peak": 0.7662,
+   "nonzero": 21315,
+   "total": 21315
+  },
+  {
+   "file": "/assets/audio/sfx/enrage_1.mp3",
+   "duration": 0.9403958333333333,
+   "peak": 0.7132,
+   "nonzero": 45139,
+   "total": 45139
+  },
+  {
+   "file": "/assets/audio/sfx/enrage_2.mp3",
+   "duration": 0.9403958333333333,
+   "peak": 0.7789,
+   "nonzero": 45139,
+   "total": 45139
+  },
+  {
+   "file": "/assets/audio/sfx/ferry_1.mp3",
+   "duration": 1.8285625,
+   "peak": 0.78,
+   "nonzero": 87771,
+   "total": 87771
+  },
+  {
+   "file": "/assets/audio/sfx/hammer_1.mp3",
+   "duration": 0.4440625,
+   "peak": 0.8038,
+   "nonzero": 21315,
+   "total": 21315
+  },
+  {
+   "file": "/assets/audio/sfx/hammer_2.mp3",
+   "duration": 0.4440625,
+   "peak": 0.7047,
+   "nonzero": 21315,
+   "total": 21315
+  },
+  {
+   "file": "/assets/audio/sfx/hammer_3.mp3",
+   "duration": 0.4440625,
+   "peak": 0.8153,
+   "nonzero": 21315,
+   "total": 21315
+  },
+  {
+   "file": "/assets/audio/sfx/heal_1.mp3",
+   "duration": 1.0448958333333334,
+   "peak": 0.8336,
+   "nonzero": 50155,
+   "total": 50155
+  },
+  {
+   "file": "/assets/audio/sfx/horn_1.mp3",
+   "duration": 2.638354166666667,
+   "peak": 0.7397,
+   "nonzero": 126641,
+   "total": 126641
+  },
+  {
+   "file": "/assets/audio/sfx/ice_break_1.mp3",
+   "duration": 1.4367291666666666,
+   "peak": 0.665,
+   "nonzero": 68963,
+   "total": 68963
+  },
+  {
+   "file": "/assets/audio/sfx/ice_wall_1.mp3",
+   "duration": 1.5412083333333333,
+   "peak": 0.8053,
+   "nonzero": 73892,
+   "total": 73978
+  },
+  {
+   "file": "/assets/audio/sfx/leak_1.mp3",
+   "duration": 1.22775,
+   "peak": 0.7511,
+   "nonzero": 58932,
+   "total": 58932
+  },
+  {
+   "file": "/assets/audio/sfx/lens_1.mp3",
+   "duration": 1.8285625,
+   "peak": 0.7707,
+   "nonzero": 87771,
+   "total": 87771
+  },
+  {
+   "file": "/assets/audio/sfx/meteor_1.mp3",
+   "duration": 1.22775,
+   "peak": 0.714,
+   "nonzero": 58932,
+   "total": 58932
+  },
+  {
+   "file": "/assets/audio/sfx/meteor_2.mp3",
+   "duration": 1.22775,
+   "peak": 0.8141,
+   "nonzero": 58932,
+   "total": 58932
+  },
+  {
+   "file": "/assets/audio/sfx/rally_1.mp3",
+   "duration": 0.7314166666666667,
+   "peak": 0.7081,
+   "nonzero": 35108,
+   "total": 35108
+  },
+  {
+   "file": "/assets/audio/sfx/scrap_die_1.mp3",
+   "duration": 0.7314166666666667,
+   "peak": 0.8205,
+   "nonzero": 35108,
+   "total": 35108
+  },
+  {
+   "file": "/assets/audio/sfx/scrap_die_2.mp3",
+   "duration": 0.7314166666666667,
+   "peak": 0.7757,
+   "nonzero": 35108,
+   "total": 35108
+  },
+  {
+   "file": "/assets/audio/sfx/scrap_die_3.mp3",
+   "duration": 0.7314166666666667,
+   "peak": 0.7858,
+   "nonzero": 35108,
+   "total": 35108
+  },
+  {
+   "file": "/assets/audio/sfx/select_1.mp3",
+   "duration": 0.33958333333333335,
+   "peak": 0.8356,
+   "nonzero": 16300,
+   "total": 16300
+  },
+  {
+   "file": "/assets/audio/sfx/sell_1.mp3",
+   "duration": 0.9403958333333333,
+   "peak": 0.7404,
+   "nonzero": 45139,
+   "total": 45139
+  },
+  {
+   "file": "/assets/audio/sfx/signpost_1.mp3",
+   "duration": 1.0448958333333334,
+   "peak": 0.7711,
+   "nonzero": 50155,
+   "total": 50155
+  },
+  {
+   "file": "/assets/audio/sfx/soldier_down_1.mp3",
+   "duration": 0.9403958333333333,
+   "peak": 0.705,
+   "nonzero": 45139,
+   "total": 45139
+  },
+  {
+   "file": "/assets/audio/sfx/soldier_down_2.mp3",
+   "duration": 0.9403958333333333,
+   "peak": 0.8147,
+   "nonzero": 45139,
+   "total": 45139
+  },
+  {
+   "file": "/assets/audio/sfx/spell_ember_1.mp3",
+   "duration": 1.5412083333333333,
+   "peak": 0.7903,
+   "nonzero": 73892,
+   "total": 73978
+  },
+  {
+   "file": "/assets/audio/sfx/spell_watch_1.mp3",
+   "duration": 1.4367291666666666,
+   "peak": 0.7193,
+   "nonzero": 68963,
+   "total": 68963
+  },
+  {
+   "file": "/assets/audio/sfx/splash_1.mp3",
+   "duration": 0.7314166666666667,
+   "peak": 0.8376,
+   "nonzero": 35108,
+   "total": 35108
+  },
+  {
+   "file": "/assets/audio/sfx/splash_2.mp3",
+   "duration": 0.7314166666666667,
+   "peak": 0.7462,
+   "nonzero": 35108,
+   "total": 35108
+  },
+  {
+   "file": "/assets/audio/sfx/squeak_1.mp3",
+   "duration": 0.5485625,
+   "peak": 0.8331,
+   "nonzero": 26036,
+   "total": 26331
+  },
+  {
+   "file": "/assets/audio/sfx/squeak_2.mp3",
+   "duration": 0.5485625,
+   "peak": 0.8056,
+   "nonzero": 25827,
+   "total": 26331
+  },
+  {
+   "file": "/assets/audio/sfx/star_1.mp3",
+   "duration": 0.9403958333333333,
+   "peak": 0.7177,
+   "nonzero": 45139,
+   "total": 45139
+  },
+  {
+   "file": "/assets/audio/sfx/summon_1.mp3",
+   "duration": 1.22775,
+   "peak": 0.749,
+   "nonzero": 56338,
+   "total": 58932
+  },
+  {
+   "file": "/assets/audio/sfx/sun_1.mp3",
+   "duration": 1.8285625,
+   "peak": 0.723,
+   "nonzero": 87771,
+   "total": 87771
+  },
+  {
+   "file": "/assets/audio/sfx/sword_1.mp3",
+   "duration": 0.6269375,
+   "peak": 0.7732,
+   "nonzero": 30093,
+   "total": 30093
+  },
+  {
+   "file": "/assets/audio/sfx/sword_2.mp3",
+   "duration": 0.6269375,
+   "peak": 0.8251,
+   "nonzero": 30093,
+   "total": 30093
+  },
+  {
+   "file": "/assets/audio/sfx/sword_3.mp3",
+   "duration": 0.6269375,
+   "peak": 0.8106,
+   "nonzero": 30093,
+   "total": 30093
+  },
+  {
+   "file": "/assets/audio/sfx/thud_1.mp3",
+   "duration": 0.5485625,
+   "peak": 0.7139,
+   "nonzero": 26036,
+   "total": 26331
+  },
+  {
+   "file": "/assets/audio/sfx/thud_2.mp3",
+   "duration": 0.5485625,
+   "peak": 0.8385,
+   "nonzero": 26036,
+   "total": 26331
+  },
+  {
+   "file": "/assets/audio/sfx/vent_1.mp3",
+   "duration": 2.037541666666667,
+   "peak": 0.8085,
+   "nonzero": 97802,
+   "total": 97802
+  },
+  {
+   "file": "/assets/audio/sfx/vent_2.mp3",
+   "duration": 2.037541666666667,
+   "peak": 0.8477,
+   "nonzero": 97802,
+   "total": 97802
+  },
+  {
+   "file": "/assets/audio/sfx/vent_warn_1.mp3",
+   "duration": 1.3322291666666666,
+   "peak": 0.6705,
+   "nonzero": 63947,
+   "total": 63947
+  },
+  {
+   "file": "/assets/audio/sfx/victory_1.mp3",
+   "duration": 4.5452916666666665,
+   "peak": 0.7687,
+   "nonzero": 218174,
+   "total": 218174
+  },
+  {
+   "file": "/assets/audio/sfx/wing_die_1.mp3",
+   "duration": 0.7314166666666667,
+   "peak": 0.8002,
+   "nonzero": 35108,
+   "total": 35108
+  },
+  {
+   "file": "/assets/audio/sfx/wing_die_2.mp3",
+   "duration": 0.7314166666666667,
+   "peak": 0.7827,
+   "nonzero": 35108,
+   "total": 35108
+  },
+  {
+   "file": "/assets/audio/sfx/zap_1.mp3",
+   "duration": 0.9403958333333333,
+   "peak": 0.7454,
+   "nonzero": 45139,
+   "total": 45139
+  },
+  {
+   "file": "/assets/audio/sfx/zap_2.mp3",
+   "duration": 0.9403958333333333,
+   "peak": 0.7551,
+   "nonzero": 45139,
+   "total": 45139
+  }
+ ]
+}
