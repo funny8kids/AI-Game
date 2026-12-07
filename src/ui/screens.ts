@@ -1,5 +1,5 @@
 import type { Save } from '../core/save';
-import { POWERS } from '../data/defs';
+import { ENEMIES, POWERS, TOWERS } from '../data/defs';
 import { LEVELS } from '../data/levels';
 import type { Difficulty } from '../data/types';
 import { h, icon, uiAsset } from './el';
@@ -16,7 +16,7 @@ export interface ScreensHost {
   click(): void;
 }
 
-export type ScreenName = 'loading' | 'title' | 'select' | 'pause' | 'options' | 'result';
+export type ScreenName = 'loading' | 'title' | 'select' | 'codex' | 'pause' | 'options' | 'result';
 
 const DIFF: { id: Difficulty; name: string; text: string }[] = [
   { id: 'story', name: '剧情', text: '敌人更脆弱。在信标旁度过一个轻松的夜晚。' },
@@ -40,7 +40,7 @@ export class Screens {
   current: ScreenName | null = null;
   private starTimers: number[] = [];
 
-  constructor(parent: HTMLElement, private readonly host: ScreensHost) {
+  constructor(parent: HTMLElement, private readonly host: ScreensHost, signal: AbortSignal) {
     const click = <T extends () => void>(fn: T) => (): void => {
       host.click();
       fn();
@@ -53,8 +53,56 @@ export class Screens {
     // --- title
     const title = h(
       'div.screen.title',
-      h('div.corner', h<'button'>('button.rbtn.small', { 'aria-label': '设置', onClick: click(() => this.show('options')) }, icon('gear'))),
+      h('div.corner',
+        h<'button'>('button.rbtn.small', { 'aria-label': '图鉴', onClick: click(() => this.show('codex')) }, icon('watch')),
+        h<'button'>('button.rbtn.small', { 'aria-label': '设置', onClick: click(() => this.show('options')) }, icon('gear')),
+      ),
       h<'button'>('button.pbtn.wide.primary', { onClick: click(() => host.toLevels()) }, icon('play'), '开始'),
+    );
+
+    // --- codex
+    const codexBody = h('div.codex-body');
+    // 塔
+    const towerSection = h('div.codex-section');
+    towerSection.appendChild(h('h2', '防御塔'));
+    const towerGrid = h('div.codex-grid');
+    for (const t of Object.values(TOWERS)) {
+      const card = h('div.codex-card');
+      card.appendChild(h('h3', t.name));
+      card.appendChild(h('p', t.blurb));
+      const stats = h('div.codex-stats');
+      stats.appendChild(h('span', `射程 ${t.levels[0].range}`));
+      stats.appendChild(h('span', `伤害 ${t.levels[0].dmg[0]}-${t.levels[0].dmg[1]}`));
+      stats.appendChild(h('span', t.hitsAir ? '对空' : '对地'));
+      card.appendChild(stats);
+      towerGrid.appendChild(card);
+    }
+    towerSection.appendChild(towerGrid);
+    codexBody.appendChild(towerSection);
+    // 敌人
+    const enemySection = h('div.codex-section');
+    enemySection.appendChild(h('h2', '敌人'));
+    const enemyGrid = h('div.codex-grid');
+    for (const e of Object.values(ENEMIES)) {
+      if (e.sprite && e.sprite !== e.kind) continue; // skip variants
+      const card = h('div.codex-card');
+      card.appendChild(h('h3', e.name));
+      if (e.blurb) card.appendChild(h('p', e.blurb));
+      const stats = h('div.codex-stats');
+      stats.appendChild(h('span', `身高 ${e.height}m`));
+      if (e.hp) stats.appendChild(h('span', `生命 ${e.hp}`));
+      if (e.armor) stats.appendChild(h('span', `护甲 ${e.armor}`));
+      card.appendChild(stats);
+      enemyGrid.appendChild(card);
+    }
+    enemySection.appendChild(enemyGrid);
+    codexBody.appendChild(enemySection);
+    const codex = h(
+      'div.screen.veil',
+      h('div.panel.dialog.codex',
+        h('header', h<'button'>('button.rbtn', { 'aria-label': '返回', onClick: click(() => this.show(this.codexBack)) }, icon('back')), h('div.ribbon', '图鉴')),
+        codexBody,
+      ),
     );
 
     // --- level select
@@ -113,14 +161,15 @@ export class Screens {
     const result = h('div.screen.veil', this.resultBody);
 
     this.fader = h('div.fader');
-    this.el = { loading, title, select, pause, options, result };
-    parent.append(title, select, pause, options, result, loading, this.fader);
+    this.el = { loading, title, codex, select, pause, options, result };
+    parent.append(title, codex, select, pause, options, result, loading, this.fader);
     this.current = 'loading';
     this.syncArt();
-    window.addEventListener('resize', () => this.syncArt());
+    window.addEventListener('resize', () => this.syncArt(), { signal });
   }
 
   private optionsBack: ScreenName = 'title';
+  private codexBack: ScreenName = 'title';
 
   private toggles(): HTMLElement {
     const row = h('div.toggles');
@@ -187,6 +236,7 @@ export class Screens {
 
   show(name: ScreenName | null): void {
     if (name === 'options' && this.current && this.current !== 'options') this.optionsBack = this.current;
+    if (name === 'codex' && this.current && this.current !== 'codex') this.codexBack = this.current;
     for (const [k, el] of Object.entries(this.el)) el.classList.toggle('on', k === name);
     this.current = name;
     if (name === 'select') this.refreshLevels();

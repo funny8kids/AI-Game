@@ -1333,3 +1333,62 @@ p {
     animation: none;
   }
 }
+
+/* 图鉴 */
+.codex {
+  width: min(720px, calc(100vw - 2 * var(--edge)));
+  max-height: calc(100vh - 2 * var(--edge));
+  padding: var(--edge);
+  overflow-y: auto;
+}
+.codex-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.codex-section h2 {
+  margin: 0 0 var(--gap) 0;
+  font-size: calc(var(--fs) * 1.1);
+  color: var(--gold);
+  border-bottom: 2px solid var(--gold-deep);
+  padding-bottom: 4px;
+}
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--gap);
+}
+.codex-card {
+  background: rgba(18, 13, 34, 0.6);
+  border: 1px solid var(--ink-soft);
+  border-radius: 8px;
+  padding: var(--gap);
+}
+.codex-card h3 {
+  margin: 0 0 4px 0;
+  font-size: var(--fs);
+  color: var(--cream);
+}
+.codex-card p {
+  margin: 0 0 8px 0;
+  font-size: calc(var(--fs) * 0.85);
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.codex-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: calc(var(--fs) * 0.75);
+  color: var(--gold);
+}
+.codex-stats span {
+  background: rgba(185, 116, 26, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+@media (max-width: 480px) {
+  .codex-grid {
+    grid-template-columns: 1fr;
+  }
+}

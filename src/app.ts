@@ -34,6 +34,7 @@ export class App {
   private last = 0;
   private endTimer = 0;
   private readonly debug = new URLSearchParams(location.search).has('debug');
+  private readonly events = new AbortController();
 
   constructor(canvas: HTMLCanvasElement, ui: HTMLElement) {
     this.r = new Renderer(canvas);
@@ -47,7 +48,7 @@ export class App {
       next: () => void this.startLevel(Math.min(LEVELS.length - 1, this.levelIndex + 1)),
       changed: () => this.applySettings(),
       click: () => this.audio.sfx('click'),
-    });
+    }, this.events.signal);
     this.hud = new Hud(ui, this.r.atlas, {
       togglePause: () => this.togglePause(),
       toggleSpeed: () => this.toggleSpeed(),
