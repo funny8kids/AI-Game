@@ -298,7 +298,6 @@ export class GameView {
   private scorch: { x: number; y: number; t: number; s: number }[] = [];
   private motes: Mote[] = [];
   private leapers: Leaper[] = [];
-  private dmgNums: { x: number; y: number; val: number; t: number; crit: boolean }[] = [];
   /** 上一帧场上的敌人数：掉到零就说明这一波打赢了。 */
   private foesWere = 0;
   private sparks: Spark[] = [];
@@ -318,6 +317,7 @@ export class GameView {
   /** 这一关专属机制的那些画（画过哪几张就存哪几张）。 */
   private readonly MA: Record<string, Anim> = {};
   private bits: Bit[] = [];
+  private readonly dmgContainer: HTMLElement;
   private baleAng = 0;
   private baleRoll = 0;
   private strawT = 0;
@@ -336,6 +336,9 @@ export class GameView {
   constructor(private readonly r: Renderer, private readonly world: World, private readonly layout: LayoutData, private readonly theme: LevelTheme, private readonly hooks: ViewHooks) {
     this.ppu = layout.ppu;
     this.kk = layout.k;
+    this.dmgContainer = document.createElement('div');
+    this.dmgContainer.className = 'dmg-numbers';
+    this.r.canvas.parentElement?.appendChild(this.dmgContainer);
     r.world.ppu = this.ppu;
     r.shadows.ppu = this.ppu;
     const lum = theme.ambient[0] * 0.3 + theme.ambient[1] * 0.59 + theme.ambient[2] * 0.11;
@@ -355,6 +358,17 @@ export class GameView {
       const b = Math.sign(f.arms[1].x - f.x) || 1;
       this.forkSide = a !== b ? [a, b] : f.arms[0].x < f.arms[1].x ? [-1, 1] : [1, -1];
     }
+  }
+
+  private spawnDmgNumber(x: number, y: number, val: number, crit: boolean): void {
+    const el = document.createElement('div');
+    el.className = 'dmg-num' + (crit ? ' crit' : '');
+    el.textContent = val.toString();
+    const screenPos = this.r.toScreen(x, y);
+    el.style.left = screenPos.x + 'px';
+    el.style.top = screenPos.y + 'px';
+    this.dmgContainer.appendChild(el);
+    setTimeout(() => el.remove(), 800);
   }
 
   private heightScale(sprite: string, height: number): number {
@@ -666,7 +680,7 @@ export class GameView {
           const en = e.enemy;
           const x = this.px(en.x);
           const y = this.py(en.y) - en.def.height * this.ppu * 0.5;
-          this.dmgNums.push({ x, y, val: Math.round(e.amount), t: 0, crit: e.crit });
+          this.spawnDmgNumber(en.x, en.y - en.def.height * 0.5, Math.round(e.amount), e.crit);
           break;
         }
         case 'summon': {
@@ -1108,11 +1122,6 @@ export class GameView {
     this.corpses = this.corpses.filter((c) => c.t < DEATH_TIME);
     for (const f of this.flashes) f.t += simDt;
     this.flashes = this.flashes.filter((f) => f.t < f.dur);
-    for (const d of this.dmgNums) {
-      d.t += simDt;
-      d.y -= 40 * simDt;
-    }
-    this.dmgNums = this.dmgNums.filter((d) => d.t < 0.8);
     for (const b of this.bolts) b.t += simDt;
     this.bolts = this.bolts.filter((b) => b.t < b.dur);
     for (const s of this.scorch) s.t += simDt;
