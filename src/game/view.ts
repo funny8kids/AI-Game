@@ -416,6 +416,8 @@ export class GameView {
             const tint = this.tintFor(Math.max(this.llv, 0.16), this.theme.cel.own);
             this.corpses.push({ an: this.r.atlas.get(name), x, y, t: 0, scale: this.heightScale(sprite, en.def.height), flip: v ? v.flip : false, alt: v ? v.alt : en.flying ? FLY_ALT : 0, r: tint[0], g: tint[1], b: tint[2] });
           } else this.spawnFx('puff', x, y, 0.7, y + 2);
+          // 击杀闪光
+          this.flashes.push({ x, y: y - en.def.height * this.ppu * 0.3, radius: 280, r: 1, g: 0.8, b: 0.5, power: 0.6, t: 0, dur: 0.25 });
           this.ev.delete(en.id);
           if (e.bounty > 0) this.hooks.coin(x, y - en.def.height * this.ppu * 0.5, e.bounty);
           this.hooks.sfx(en.def.boss ? 'boss_die' : VOICE[en.def.voice ?? 'scrap'], x);
@@ -587,8 +589,12 @@ export class GameView {
         }
         case 'build': {
           const t = e.tower;
-          this.spawnFx('puff', this.px(t.x), this.py(t.y), 0.9, this.py(t.y) + 8);
-          this.hooks.sfx('build_start', this.px(t.x));
+          const x = this.px(t.x);
+          const y = this.py(t.y);
+          this.spawnFx('puff', x, y, 0.9, y + 8);
+          this.spawnFx('sparkle', x, y - 30, 0.8, y + 5);
+          this.flashes.push({ x, y: y - 20, radius: 400, r: 1, g: 0.85, b: 0.5, power: 0.8, t: 0, dur: 0.3 });
+          this.hooks.sfx('build_start', x);
           break;
         }
         case 'upgrade': {
@@ -596,8 +602,15 @@ export class GameView {
           const v = this.tview(t);
           v.fromLevel = t.level - 1;
           v.slices = 0;
-          this.spawnFx('puff', this.px(t.x), this.py(t.y), 0.9, this.py(t.y) + 8);
-          this.hooks.sfx('build_start', this.px(t.x));
+          const x = this.px(t.x);
+          const y = this.py(t.y);
+          this.spawnFx('puff', x, y, 1.1, y + 8);
+          this.spawnFx('sparkle', x, y - 40, 1.0, y + 5);
+          this.spawnFx('sparkle', x + 20, y - 30, 0.7, y + 5);
+          this.spawnFx('sparkle', x - 20, y - 30, 0.7, y + 5);
+          this.flashes.push({ x, y: y - 30, radius: 500, r: 1, g: 0.9, b: 0.6, power: 1.0, t: 0, dur: 0.4 });
+          this.shake = Math.max(this.shake, 0.2);
+          this.hooks.sfx('build_start', x);
           break;
         }
         case 'ready': {
